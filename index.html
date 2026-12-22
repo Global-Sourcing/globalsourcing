@@ -3213,7 +3213,14 @@
   .col-bu-row .col-actions { display:flex; align-items:center; justify-content:flex-end; gap:7px; flex:0 0 auto; margin-left:auto; }
   .col-bu-row .col-count { flex:0 0 auto; }
   .col-bu-row .col-menu { flex:0 0 24px; opacity:1; }
+  .col-bu-row .col-classifiers { display:flex; align-items:center; flex-wrap:wrap; gap:4px; flex:1 1 0; min-width:0; }
+  .col-bu-row .col-actions { align-self:flex-start; }
   .col-bu-row .col-region-badge { flex:0 1 auto; min-width:0; }
+  .col-classifier { display:inline-flex; align-items:center; gap:3px; flex:0 1 auto; min-width:0; max-width:100%; height:23px; padding:0 7px; border:1px solid transparent; border-radius:999px; background:#edf0f4; color:#3b475b; font:inherit; font-size:10px; font-weight:700; line-height:1; cursor:pointer; white-space:nowrap; }
+  .col-classifier .classifier-text { overflow:hidden; text-overflow:ellipsis; min-width:0; }
+  .col-classifier.type-bulk { background:#e0f1ec; color:#185847; border-color:#c8e5dc; }
+  .col-classifier.type-pt { background:#e8eef9; color:#304a82; border-color:#d2def5; }
+  .col-classifier:hover,.col-classifier:focus-visible { filter:brightness(.96); outline:2px solid var(--gold); outline-offset:1px; }
   .col-bu-row .col-region-badge { max-width:100%; height:23px !important; padding:0 8px !important; display:inline-flex; gap:5px; align-items:center; letter-spacing:.02em !important; font-size:10px !important; cursor:pointer; }
   .col-bu-row .col-region-badge span { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   .col-bu-row .col-region-badge svg { flex:none; }
@@ -3371,6 +3378,18 @@
     <span class="chip-count" id="filter-region-count">0</span>
     <svg viewBox="0 0 12 12" width="9" height="9" fill="none" stroke="currentColor" stroke-width="1.5"><path d="m3 4.5 3 3 3-3"/></svg>
     <div class="filter-menu" id="filter-region-menu"></div>
+  </button>
+  <button class="filter-chip" id="filter-pm" type="button">
+    <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="5" r="2.5"/><path d="M3 13c0-2.5 2.2-4 5-4s5 1.5 5 4"/></svg>
+    PM <span class="chip-count" id="filter-pm-count">0</span>
+    <svg viewBox="0 0 12 12" width="9" height="9" fill="none" stroke="currentColor" stroke-width="1.5"><path d="m3 4.5 3 3 3-3"/></svg>
+    <div class="filter-menu" id="filter-pm-menu"></div>
+  </button>
+  <button class="filter-chip" id="filter-product-type" type="button">
+    <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 5 8 2l5 3v6l-5 3-5-3zM3 5l5 3 5-3M8 8v6"/></svg>
+    Tipo <span class="chip-count" id="filter-product-type-count">0</span>
+    <svg viewBox="0 0 12 12" width="9" height="9" fill="none" stroke="currentColor" stroke-width="1.5"><path d="m3 4.5 3 3 3-3"/></svg>
+    <div class="filter-menu" id="filter-product-type-menu"></div>
   </button>
   <button class="filter-chip" id="filter-status" type="button">
     <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="8" r="6"/><path d="M5.5 8.5 7 10l3.5-4"/></svg>
@@ -3576,6 +3595,8 @@
           <div class="field"><label for="ps-brand">Marca</label><input type="text" id="ps-brand" data-summary="brand"></div>
           <div class="field"><label for="ps-product">Producto</label><input type="text" id="ps-product" data-summary="product"></div>
           <div class="field"><label for="ps-bu">BU</label><select id="ps-bu"></select><div id="ps-bu-new-wrap" hidden style="margin-top:6px"><label for="ps-bu-new">Nueva BU</label><input type="text" id="ps-bu-new" placeholder="Ej. NABU" autocomplete="off"></div><div class="inline-field-error" id="ps-bu-error" role="alert" hidden></div></div>
+          <div class="field"><label for="ps-pm">Project Manager (PM)</label><input type="text" id="ps-pm" data-summary="pm" list="ps-pm-options" autocomplete="off" placeholder="Elegir o escribir nombre"><datalist id="ps-pm-options"></datalist></div>
+          <div class="field"><label for="ps-product-type">Tipo de producto</label><select id="ps-product-type" data-summary="productType"><option value="">Sin asignar</option><option value="Bulk">Bulk · Granel</option><option value="PT">PT · Producto terminado</option></select></div>
           <div class="field"><label for="ps-country">País (cliente)</label><input type="text" id="ps-country" data-summary="country"></div>
           <div class="field"><label for="ps-customer">Cliente</label><input type="text" id="ps-customer" data-summary="customer"></div>
           <div class="field"><label for="ps-supplier">Supplier (origen)</label><input type="text" id="ps-supplier" data-summary="supplier"></div>
@@ -3781,6 +3802,8 @@ let filterState = {
   priorities: new Set(),
   depositos: new Set(),
   regions: new Set(),
+  projectPMs: new Set(),
+  productTypes: new Set(),
   deadlines: new Set()
 };
 let analysisOpenKpi = null;
@@ -4416,6 +4439,7 @@ function render() {
   board.columns
     .filter(col => filterState.depositos.size === 0 || filterState.depositos.has(col.id))
     .filter(col => filterState.regions.size === 0 || filterState.regions.has(col.region || '__no_region__'))
+    .filter(projectMatchesClassifiers)
     .forEach(col => boardEl.appendChild(renderColumn(col)));
 
   const addCol = document.createElement('button');
@@ -4452,7 +4476,7 @@ function updateFilterResultCount() {
   if (!board) return;
   const total = board.tasks.length;
   const visible = board.tasks.filter(t => cardMatchesFilters(t)).length;
-  const anyActive = filterState.search || filterState.assignees.size || filterState.tags.size || filterState.statuses.size || filterState.priorities.size || filterState.depositos.size || filterState.regions.size || filterState.deadlines.size;
+  const anyActive = filterState.search || filterState.assignees.size || filterState.tags.size || filterState.statuses.size || filterState.priorities.size || filterState.depositos.size || filterState.regions.size || filterState.projectPMs.size || filterState.productTypes.size || filterState.deadlines.size;
   const rc = document.getElementById('filter-result-count');
   if (rc) rc.textContent = anyActive ? `${visible} de ${total} tareas` : '';
 }
@@ -4478,6 +4502,39 @@ function renderBoardPickerList() {
   });
 }
 
+function projectPM(col) {
+  return String(col?.projectSummary?.pm || '').trim();
+}
+function projectProductType(col) {
+  const type = String(col?.projectSummary?.productType || '').trim().toLowerCase();
+  return type === 'bulk' ? 'Bulk' : type === 'pt' ? 'PT' : '';
+}
+function projectPMFilterKey(col) {
+  const name = projectPM(col);
+  return name ? 'pm:' + name.toLocaleLowerCase('es') : '__no_pm__';
+}
+function projectTypeFilterKey(col) {
+  return projectProductType(col) || '__no_product_type__';
+}
+function projectPMNames(board, includeMembers = false) {
+  const names = new Map();
+  const source = [...(includeMembers ? (board.members || []) : []), ...(board.columns || []).map(projectPM)];
+  for (const value of source) {
+    const name = String(value || '').trim();
+    if (name && !names.has(name.toLocaleLowerCase('es'))) names.set(name.toLocaleLowerCase('es'), name);
+  }
+  return [...names.values()].sort((a,b) => a.localeCompare(b,'es'));
+}
+function projectMatchesClassifiers(col) {
+  return (!filterState.projectPMs.size || filterState.projectPMs.has(projectPMFilterKey(col))) &&
+    (!filterState.productTypes.size || filterState.productTypes.has(projectTypeFilterKey(col)));
+}
+function renderProjectClassifiers(col) {
+  const pm = projectPM(col), type = projectProductType(col);
+  const pmHtml = pm ? `<button type="button" class="col-classifier classifier-pm" data-project-field="ps-pm" title="Project Manager: ${escapeHtml(pm)}" aria-label="Editar PM: ${escapeHtml(pm)}"><span class="classifier-text">PM: ${escapeHtml(pm)}</span></button>` : '';
+  const typeHtml = type ? `<button type="button" class="col-classifier type-${type.toLowerCase()}" data-project-field="ps-product-type" title="${type === 'Bulk' ? 'Bulk · Granel' : 'PT · Producto terminado'}" aria-label="Editar tipo de producto: ${type}"><span class="classifier-text">${type}</span></button>` : '';
+  return `${col.region ? renderRegionBadge(col) : ''}${pmHtml}${typeHtml}`;
+}
 function renderColumn(col) {
   const board = currentBoard();
   const allColTasks = board.tasks.filter(t => t.colId === col.id);
@@ -4496,7 +4553,7 @@ function renderColumn(col) {
       </div>
     </div>
     <div class="col-bu-row">
-      ${col.region ? renderRegionBadge(col) : ''}
+      <div class="col-classifiers">${renderProjectClassifiers(col)}</div>
       <div class="col-actions">
         <button type="button" class="col-project-summary ${hasProjectSummary(col) ? 'has-summary' : ''}" title="Resumen del proyecto" aria-label="Resumen del proyecto: ${escapeHtml(col.name)}"><svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="1.8" width="10" height="12.4" rx="1.3"/><path d="M5.5 5h5M5.5 8h5M5.5 11h3"/></svg></button>
         <span class="col-count">${allColTasks.length}</span>
@@ -4517,6 +4574,7 @@ function renderColumn(col) {
     saveState();
   });
   wrap.querySelector('.col-project-summary').addEventListener('click', e => { e.stopPropagation(); openProjectSummary(board.id, col.id); });
+  wrap.querySelectorAll('[data-project-field]').forEach(btn => btn.addEventListener('click', e => { e.stopPropagation(); openProjectSummary(board.id, col.id, btn.dataset.projectField); }));
   const regionBadge = wrap.querySelector('.col-region-badge');
   if (regionBadge) {
     regionBadge.addEventListener('click', (e) => {
@@ -4533,6 +4591,8 @@ function renderColumn(col) {
       { label: 'Mover a la izquierda', fn: () => moveColumn(col.id, -1) },
       { label: 'Mover a la derecha',   fn: () => moveColumn(col.id, +1) },
       { label: 'Asignar BU', fn: () => openColumnBu(board.id, col.id) },
+      { label: 'Asignar PM', fn: () => openProjectSummary(board.id, col.id, 'ps-pm') },
+      { label: 'Tipo de producto', fn: () => openProjectSummary(board.id, col.id, 'ps-product-type') },
       { label: 'Eliminar columna', danger: true, fn: () => {
         if (confirm(`Eliminar columna "${col.name}" y todas sus tareas?`)) {
           const b = currentBoard();
@@ -4893,6 +4953,7 @@ function cardMatchesFilters(t) {
     const region = col && col.region ? col.region : '__no_region__';
     if (!filterState.regions.has(region)) return false;
   }
+  if ((filterState.projectPMs.size || filterState.productTypes.size) && !projectMatchesClassifiers(currentBoard().columns.find(c => c.id === t.colId))) return false;
   if (filterState.deadlines.size > 0) {
     const deadlineMode = [...filterState.deadlines][0];
     if (deadlineMode === '__with_deadline__' && !t.date) return false;
@@ -6581,7 +6642,7 @@ function setupFilterChip(chipId, menuId, getOptions, stateKey) {
 
   function placeMenu() {
     const rect = chip.getBoundingClientRect();
-    menu.style.setProperty('--filter-menu-left', rect.left + 'px');
+    menu.style.setProperty('--filter-menu-left', Math.max(4, Math.min(rect.left, window.innerWidth - Math.max(220, rect.width) - 8)) + 'px');
     menu.style.setProperty('--filter-menu-top', (rect.bottom + 6) + 'px');
     menu.style.minWidth = Math.max(220, rect.width) + 'px';
   }
@@ -6595,7 +6656,7 @@ function setupFilterChip(chipId, menuId, getOptions, stateKey) {
     menu.innerHTML = '';
     const header = document.createElement('div');
     header.className = 'filter-menu-header';
-    const allLabel = stateKey === 'assignees' ? 'Asignados' : stateKey === 'tags' ? 'Etiquetas' : stateKey === 'priorities' ? 'Prioridades' : stateKey === 'depositos' ? 'Depósitos' : stateKey === 'regions' ? 'BU' : stateKey === 'deadlines' ? 'Deadline' : 'Estados';
+    const allLabel = stateKey === 'assignees' ? 'Asignados' : stateKey === 'tags' ? 'Etiquetas' : stateKey === 'priorities' ? 'Prioridades' : stateKey === 'depositos' ? 'Depósitos' : stateKey === 'regions' ? 'BU' : stateKey === 'projectPMs' ? 'Project Manager' : stateKey === 'productTypes' ? 'Tipo de producto' : stateKey === 'deadlines' ? 'Deadline' : 'Estados';
     header.innerHTML = `<span>${allLabel}</span><button type="button" data-clear>Limpiar</button>`;
     header.querySelector('[data-clear]').onclick = (ev) => {
       ev.stopPropagation();
@@ -6756,6 +6817,19 @@ const fRegion = setupFilterChip('filter-region', 'filter-region-menu', () => {
   return opts;
 }, 'regions');
 
+const fPM = setupFilterChip('filter-pm', 'filter-pm-menu', () => {
+  const board = currentBoard();
+  const options = projectPMNames(board).map(name => ({value:'pm:' + name.toLocaleLowerCase('es'), label:name}));
+  if (board.columns.some(c => !projectPM(c))) options.unshift({value:'__no_pm__',label:'Sin PM'});
+  return options;
+}, 'projectPMs');
+
+const fProductType = setupFilterChip('filter-product-type', 'filter-product-type-menu', () => [
+  {value:'Bulk',label:'Bulk · Granel'},
+  {value:'PT',label:'PT · Producto terminado'},
+  {value:'__no_product_type__',label:'Sin tipo asignado'}
+], 'productTypes');
+
 const f3 = setupFilterChip('filter-status', 'filter-status-menu', () => {
   return [
     { value: 'todo', label: 'Pendiente' },
@@ -6783,6 +6857,8 @@ function applyFilters() {
   const pr = filterState.priorities.size;
   const dp = filterState.depositos.size;
   const rg = filterState.regions.size;
+  const pm = filterState.projectPMs.size;
+  const pt = filterState.productTypes.size;
   const dl = filterState.deadlines.size;
   document.getElementById('filter-assignee').classList.toggle('active', a > 0);
   document.getElementById('filter-tag').classList.toggle('active', tg > 0);
@@ -6790,6 +6866,8 @@ function applyFilters() {
   document.getElementById('filter-priority').classList.toggle('active', pr > 0);
   document.getElementById('filter-deposito').classList.toggle('active', dp > 0);
   document.getElementById('filter-region').classList.toggle('active', rg > 0);
+  document.getElementById('filter-pm').classList.toggle('active', pm > 0);
+  document.getElementById('filter-product-type').classList.toggle('active', pt > 0);
   document.getElementById('filter-deadline').classList.toggle('active', dl > 0);
   document.getElementById('filter-assignee-count').textContent = a;
   document.getElementById('filter-tag-count').textContent = tg;
@@ -6797,9 +6875,11 @@ function applyFilters() {
   document.getElementById('filter-priority-count').textContent = pr;
   document.getElementById('filter-deposito-count').textContent = dp;
   document.getElementById('filter-region-count').textContent = rg;
+  document.getElementById('filter-pm-count').textContent = pm;
+  document.getElementById('filter-product-type-count').textContent = pt;
   document.getElementById('filter-deadline-count').textContent = dl;
 
-  const anyActive = filterState.search || a > 0 || tg > 0 || st > 0 || pr > 0 || dp > 0 || rg > 0 || dl > 0;
+  const anyActive = filterState.search || a > 0 || tg > 0 || st > 0 || pr > 0 || dp > 0 || rg > 0 || pm > 0 || pt > 0 || dl > 0;
   document.getElementById('clear-filters').classList.toggle('visible', !!anyActive);
 
   // Update visibility of cards
@@ -6825,6 +6905,8 @@ document.getElementById('clear-filters').onclick = () => {
   filterState.priorities.clear();
   filterState.depositos.clear();
   filterState.regions.clear();
+  filterState.projectPMs.clear();
+  filterState.productTypes.clear();
   filterState.deadlines.clear();
   searchInput.value = '';
   applyFilters();
@@ -7073,7 +7155,8 @@ function exportTeamHTML() {
 <title>Seguimiento · ${boardTitle}</title>
 <style>
 :root{--bg:#f7f4ef;--paper:#fff;--line:#e5ded2;--ink:#201a16;--muted:#665b51;--wine:#7a2533;--red:#a4262c;--orange:#ca5010;--gold:#986f00;--green:#107c10;--shadow:0 12px 30px rgba(37,31,27,.11)}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,"Segoe UI",system-ui,-apple-system,BlinkMacSystemFont,Arial,sans-serif;font-size:14px;line-height:1.42}button,input,select{font:inherit}a{color:var(--wine);font-weight:750;text-decoration:none}a:hover{text-decoration:underline}header{position:sticky;top:0;z-index:10;background:var(--paper);border-bottom:1px solid var(--line);padding:14px 22px;display:flex;gap:18px;align-items:center;justify-content:space-between;box-shadow:0 1px 0 rgba(0,0,0,.03)}h1{margin:0;font-size:19px}.sub{font-size:12px;color:var(--muted);margin-top:2px}.tabs{display:flex;gap:8px}.tab,.btn{border:1px solid var(--line);background:var(--paper);border-radius:999px;padding:8px 14px;cursor:pointer;font-weight:750}.tab.active{background:var(--wine);border-color:var(--wine);color:#fff}.wrap{padding:16px 22px}.filters{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:14px;align-items:center}.filters input,.filters select{height:36px;border:1px solid var(--line);background:#fff;border-radius:999px;padding:0 12px;color:#111}.filters input{width:300px}.kpis{display:grid;grid-template-columns:repeat(7,minmax(118px,1fr));gap:10px;margin-bottom:16px}.kpi{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px;box-shadow:0 1px 1px rgba(0,0,0,.02)}.kpi b{display:block;font-size:25px;margin-bottom:4px}.kpi.red b{color:var(--red)}.kpi.orange b{color:var(--orange)}.kpi.green b{color:var(--green)}.board{display:flex;gap:12px;align-items:flex-start;overflow:auto;padding-bottom:18px}.col{width:270px;min-width:270px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px}.colh{font-weight:850;margin-bottom:8px;display:flex;gap:6px;align-items:center}.bu{font-size:10px;color:#fff;border-radius:999px;padding:1px 7px;font-weight:850;letter-spacing:.04em}.count{margin-left:auto;background:#f0ece5;border-radius:999px;padding:1px 8px;font-size:12px}.card{border:1px solid var(--line);border-radius:9px;padding:9px;margin:7px 0;background:#fff;cursor:pointer}.card:hover{box-shadow:var(--shadow)}.title{font-weight:750;margin-bottom:4px}.meta{font-size:12px;color:#222;display:flex;gap:6px;flex-wrap:wrap}.pill{font-size:11px;border-radius:4px;padding:1px 6px;font-weight:800}.overdue{background:#fde7e9;color:#a4262c}.soon{background:#fff4ce;color:#986f00}.ok{background:#e6f4ea;color:#107c10}.nodate{background:#eee;color:#111}.blocked{background:#fce4d6;color:#9a3412}.tag{display:inline-block;font-size:10px;text-transform:uppercase;border-radius:4px;padding:1px 6px;margin:0 4px 4px 0;background:#eee;font-weight:800}.gantt{overflow:auto;background:#fff;border:1px solid var(--line);border-radius:12px}.ghead,.grow{display:grid;grid-template-columns:280px repeat(var(--days),64px);min-width:max-content}.ghead{position:sticky;top:0;background:#fff;z-index:2;border-bottom:1px solid var(--line)}.ghead div,.gcell,.gname{border-right:1px solid var(--line);padding:8px}.gname{font-weight:750;border-bottom:1px solid var(--line);background:#fff}.gcell{min-height:42px;border-bottom:1px solid #f2eee8}.bar{display:block;border-radius:999px;color:#fff;font-size:11px;padding:4px 7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center;font-weight:800;cursor:pointer}.bar.ok{background:#107c10}.bar.soon{background:#ca8a04}.bar.overdue{background:#a4262c}.bar.nodate{background:#777}.bar.done{background:#666}.analysis-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:14px}.panel{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px}.panel h2{font-size:16px;margin:0 0 10px}.group{margin:12px 0}.group h3{font-size:14px;margin:0 0 6px;color:var(--wine)}.line{margin:6px 0;padding-left:12px}.empty{color:#333;font-style:italic}.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:50;align-items:center;justify-content:center;padding:20px}.modal.open{display:flex}.modal-card{background:#fff;border-radius:12px;max-width:820px;width:100%;max-height:88vh;overflow:auto;box-shadow:var(--shadow);padding:20px}.modal-card h2{margin:0 0 8px}.close{float:right;border:none;background:none;font-size:22px;cursor:pointer}.detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.detail-box{border-top:1px solid var(--line);padding-top:10px;margin-top:10px;white-space:pre-wrap}@media(max-width:900px){.kpis{grid-template-columns:repeat(2,1fr)}.analysis-grid{grid-template-columns:1fr}.detail-grid{grid-template-columns:1fr}.filters input{width:100%}}\n</style>
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,"Segoe UI",system-ui,-apple-system,BlinkMacSystemFont,Arial,sans-serif;font-size:14px;line-height:1.42}button,input,select{font:inherit}a{color:var(--wine);font-weight:750;text-decoration:none}a:hover{text-decoration:underline}header{position:sticky;top:0;z-index:10;background:var(--paper);border-bottom:1px solid var(--line);padding:14px 22px;display:flex;gap:18px;align-items:center;justify-content:space-between;box-shadow:0 1px 0 rgba(0,0,0,.03)}h1{margin:0;font-size:19px}.sub{font-size:12px;color:var(--muted);margin-top:2px}.tabs{display:flex;gap:8px}.tab,.btn{border:1px solid var(--line);background:var(--paper);border-radius:999px;padding:8px 14px;cursor:pointer;font-weight:750}.tab.active{background:var(--wine);border-color:var(--wine);color:#fff}.wrap{padding:16px 22px}.filters{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:14px;align-items:center}.filters input,.filters select{height:36px;border:1px solid var(--line);background:#fff;border-radius:999px;padding:0 12px;color:#111}.filters input{width:300px}.kpis{display:grid;grid-template-columns:repeat(7,minmax(118px,1fr));gap:10px;margin-bottom:16px}.kpi{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px;box-shadow:0 1px 1px rgba(0,0,0,.02)}.kpi b{display:block;font-size:25px;margin-bottom:4px}.kpi.red b{color:var(--red)}.kpi.orange b{color:var(--orange)}.kpi.green b{color:var(--green)}.board{display:flex;gap:12px;align-items:flex-start;overflow:auto;padding-bottom:18px}.col{width:270px;min-width:270px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px}.colh{font-weight:850;margin-bottom:8px;display:flex;gap:6px;align-items:center}.bu{font-size:10px;color:#fff;border-radius:999px;padding:1px 7px;font-weight:850;letter-spacing:.04em}.count{margin-left:auto;background:#f0ece5;border-radius:999px;padding:1px 8px;font-size:12px}.card{border:1px solid var(--line);border-radius:9px;padding:9px;margin:7px 0;background:#fff;cursor:pointer}.card:hover{box-shadow:var(--shadow)}.title{font-weight:750;margin-bottom:4px}.meta{font-size:12px;color:#222;display:flex;gap:6px;flex-wrap:wrap}.pill{font-size:11px;border-radius:4px;padding:1px 6px;font-weight:800}.overdue{background:#fde7e9;color:#a4262c}.soon{background:#fff4ce;color:#986f00}.ok{background:#e6f4ea;color:#107c10}.nodate{background:#eee;color:#111}.blocked{background:#fce4d6;color:#9a3412}.tag{display:inline-block;font-size:10px;text-transform:uppercase;border-radius:4px;padding:1px 6px;margin:0 4px 4px 0;background:#eee;font-weight:800}.gantt{overflow:auto;background:#fff;border:1px solid var(--line);border-radius:12px}.ghead,.grow{display:grid;grid-template-columns:280px repeat(var(--days),64px);min-width:max-content}.ghead{position:sticky;top:0;background:#fff;z-index:2;border-bottom:1px solid var(--line)}.ghead div,.gcell,.gname{border-right:1px solid var(--line);padding:8px}.gname{font-weight:750;border-bottom:1px solid var(--line);background:#fff}.gcell{min-height:42px;border-bottom:1px solid #f2eee8}.bar{display:block;border-radius:999px;color:#fff;font-size:11px;padding:4px 7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center;font-weight:800;cursor:pointer}.bar.ok{background:#107c10}.bar.soon{background:#ca8a04}.bar.overdue{background:#a4262c}.bar.nodate{background:#777}.bar.done{background:#666}.analysis-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:14px}.panel{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px}.panel h2{font-size:16px;margin:0 0 10px}.group{margin:12px 0}.group h3{font-size:14px;margin:0 0 6px;color:var(--wine)}.line{margin:6px 0;padding-left:12px}.empty{color:#333;font-style:italic}.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:50;align-items:center;justify-content:center;padding:20px}.modal.open{display:flex}.modal-card{background:#fff;border-radius:12px;max-width:820px;width:100%;max-height:88vh;overflow:auto;box-shadow:var(--shadow);padding:20px}.modal-card h2{margin:0 0 8px}.close{float:right;border:none;background:none;font-size:22px;cursor:pointer}.detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.detail-box{border-top:1px solid var(--line);padding-top:10px;margin-top:10px;white-space:pre-wrap}@media(max-width:900px){.kpis{grid-template-columns:repeat(2,1fr)}.analysis-grid{grid-template-columns:1fr}.detail-grid{grid-template-columns:1fr}.filters input{width:100%}}\n.colh{flex-wrap:wrap}.project-class{font-size:10px;font-weight:700;padding:2px 6px;border-radius:999px;background:#edf0f4;color:#3b475b;overflow-wrap:anywhere}.project-class.type-bulk{background:#e0f1ec;color:#185847}.project-class.type-pt{background:#e8eef9;color:#304a82}
+</style>
 </head>
 <body>
 <header><div><h1>Seguimiento · ${boardTitle}</h1><div class="sub">Corte: ${cutDate} · archivo filtrable para equipo</div></div><div class="tabs"><button class="tab active" data-view="panel">Panel</button><button class="tab" data-view="analysis">Análisis</button></div></header>
@@ -7082,6 +7165,8 @@ function exportTeamHTML() {
     <input id="q" placeholder="Buscar tarea, descripción, responsable...">
     <select id="fAssignee"><option value="">Responsable: todos</option></select>
     <select id="fBU"><option value="">BU: todas</option></select>
+    <select id="fPM"><option value="">PM: todos</option></select>
+    <select id="fType"><option value="">Tipo: todos</option><option value="Bulk">Bulk · Granel</option><option value="PT">PT · Producto terminado</option><option value="__no_product_type__">Sin tipo asignado</option></select>
     <select id="fDep"><option value="">Depósito: todos</option></select>
     <select id="fStatus"><option value="">Estado: todos</option><option value="todo">Pendiente</option><option value="progress">En curso</option><option value="blocked">Bloqueado</option><option value="done">Hecho</option><option value="__overdue__">Vencidas</option><option value="__soon__">Próximas a vencer</option><option value="__nodate__">Sin vencimiento</option><option value="__blocking__">Bloqueantes</option></select>
     <button class="btn" id="clear">Limpiar</button>
@@ -7112,6 +7197,10 @@ function colOf(t){return board.columns.find(function(c){return c.id===t.colId;})
 function regionOf(n){return board.regions.find(function(r){return r.name===n;}) || null;}
 function buOfCol(c){return regionOf(c.region);}
 function buOfTask(t){return buOfCol(colOf(t));}
+function pmOf(c){return String((c.projectSummary||{}).pm||'').trim();}
+function pmKey(c){var p=pmOf(c);return p?'pm:'+p.toLocaleLowerCase('es'):'__no_pm__';}
+function typeOf(c){var t=String((c.projectSummary||{}).productType||'').trim().toLowerCase();return t==='bulk'?'Bulk':t==='pt'?'PT':'';}
+function projectClassTags(c){return (pmOf(c)?'<span class="project-class">PM: '+esc(pmOf(c))+'</span>':'')+(typeOf(c)?'<span class="project-class '+(typeOf(c)==='Bulk'?'type-bulk':'type-pt')+'">'+esc(typeOf(c))+'</span>':'');}
 function blockingTasks(t){return (t.deps||[]).map(function(id){return board.tasks.find(function(x){return x.id===id;});}).filter(Boolean);}
 function blockedByTask(t){return board.tasks.filter(function(x){return (x.deps||[]).includes(t.id);});}
 function isOverdue(t){var d=diffDays(t.date);return t.status!=='done'&&d!==null&&d<0;}
@@ -7122,17 +7211,17 @@ function dueClass(t){if(t.status==='done')return 'done';if(!t.date)return 'nodat
 function dueRelativeText(t){var d=diffDays(t.date);if(d===null)return 'sin fecha';if(t.status==='done')return 'hecha';if(d<0)return 'vencida hace '+Math.abs(d)+' d';if(d===0)return 'vence hoy';return 'vence en '+d+' d';}
 function dateTextFull(t){return t.date?fmt(t.date)+' - '+dueRelativeText(t):'sin fecha';}
 function matchesStatus(t,v){if(!v)return true;if(v==='__overdue__')return isOverdue(t);if(v==='__due_soon__'||v==='__soon__')return isSoon(t);if(v==='__nodate__')return isNoDate(t);if(v==='__blocking__')return isBlocking(t);return t.status===v;}
-function filtered(){var q=document.getElementById('q').value.toLowerCase().trim();var a=document.getElementById('fAssignee').value;var bu=document.getElementById('fBU').value;var dep=document.getElementById('fDep').value;var st=document.getElementById('fStatus').value;return board.tasks.filter(function(t){var c=colOf(t);var r=buOfCol(c);var text=[t.title,t.desc,assigneeLabel(t),t.meetingNote,c.name,(r&&r.name)].concat((t.tags||[]).map(function(x){return x.label;})).join(' ').toLowerCase();return(!q||text.indexOf(q)>-1)&&(!a||assigneeValues(t).includes(a))&&(!bu||((r&&r.name)||'__none__')===bu)&&(!dep||t.colId===dep)&&matchesStatus(t,st);});}
+function filtered(){var q=document.getElementById('q').value.toLowerCase().trim();var a=document.getElementById('fAssignee').value;var bu=document.getElementById('fBU').value;var pm=document.getElementById('fPM').value;var pt=document.getElementById('fType').value;var dep=document.getElementById('fDep').value;var st=document.getElementById('fStatus').value;return board.tasks.filter(function(t){var c=colOf(t);var r=buOfCol(c);var text=[t.title,t.desc,assigneeLabel(t),t.meetingNote,c.name,(r&&r.name)].concat((t.tags||[]).map(function(x){return x.label;})).join(' ').toLowerCase();return(!q||text.indexOf(q)>-1)&&(!a||assigneeValues(t).includes(a))&&(!bu||((r&&r.name)||'__none__')===bu)&&(!pm||pmKey(c)===pm)&&(!pt||(typeOf(c)||'__no_product_type__')===pt)&&(!dep||t.colId===dep)&&matchesStatus(t,st);});}
 function sortTasks(arr){return arr.slice().sort(function(a,b){var da=diffDays(a.date),db=diffDays(b.date);var va=da===null?99999:da,vb=db===null?99999:db;if(va!==vb)return va-vb;return String(a.title||'').localeCompare(String(b.title||''),'es');});}
-function fillFilters(){var fA=document.getElementById('fAssignee'), fBU=document.getElementById('fBU'), fDep=document.getElementById('fDep');Array.from(new Set(board.tasks.flatMap(assigneeValues))).sort(function(a,b){return String(a).localeCompare(String(b),'es');}).forEach(function(x){var o=document.createElement('option');o.value=x;o.textContent=x==='__none__'?'Sin responsable':x;fA.appendChild(o);});board.regions.forEach(function(r){var o=document.createElement('option');o.value=r.name;o.textContent=r.name;fBU.appendChild(o);});board.columns.forEach(function(c){var o=document.createElement('option');o.value=c.id;o.textContent=c.name;fDep.appendChild(o);});}
+function fillFilters(){var fA=document.getElementById('fAssignee'), fBU=document.getElementById('fBU'), fPM=document.getElementById('fPM'), fDep=document.getElementById('fDep');Array.from(new Set(board.tasks.flatMap(assigneeValues))).sort(function(a,b){return String(a).localeCompare(String(b),'es');}).forEach(function(x){var o=document.createElement('option');o.value=x;o.textContent=x==='__none__'?'Sin responsable':x;fA.appendChild(o);});board.regions.forEach(function(r){var o=document.createElement('option');o.value=r.name;o.textContent=r.name;fBU.appendChild(o);});var pmSeen=new Set();board.columns.forEach(function(c){var key=pmKey(c);if(pmSeen.has(key))return;pmSeen.add(key);var o=document.createElement('option');o.value=key;o.textContent=pmOf(c)||'Sin PM';fPM.appendChild(o);});board.columns.forEach(function(c){var o=document.createElement('option');o.value=c.id;o.textContent=c.name;fDep.appendChild(o);});}
 function kpis(tasks){var active=tasks.filter(function(t){return t.status!=='done';});var done=tasks.filter(function(t){return t.status==='done';});var pct=board.tasks.length?Math.round(done.length/board.tasks.length*100):0;return '<div class="kpis"><div class="kpi"><b>'+active.length+'</b>activas</div><div class="kpi red"><b>'+active.filter(isOverdue).length+'</b>vencidas</div><div class="kpi orange"><b>'+active.filter(isSoon).length+'</b>vencen ≤ 7 días</div><div class="kpi red"><b>'+active.filter(function(t){return t.status==='blocked';}).length+'</b>bloqueadas</div><div class="kpi"><b>'+active.filter(function(t){return assignees(t).length===0;}).length+'</b>sin responsable</div><div class="kpi"><b>'+active.filter(function(t){return !t.date;}).length+'</b>sin fecha</div><div class="kpi green"><b>'+pct+'%</b>avance</div></div>';}
 function card(t){var tags=(t.tags||[]).map(function(g){return '<span class="tag">'+esc(g.label)+'</span>';}).join('');var flags=(t.status==='blocked'?'<span class="pill blocked">Bloqueada</span>':'')+(isBlocking(t)?'<span class="pill blocked">Bloqueante</span>':'');return '<div class="card" data-task="'+esc(t.id)+'"><div>'+tags+'</div><div class="title">'+esc(t.title||'Sin título')+'</div><div class="meta"><span>'+esc(assigneeLabel(t))+'</span><span class="pill '+dueClass(t)+'">'+esc(dueRelativeText(t))+'</span>'+flags+'</div>'+(t.desc?'<div style="margin-top:5px">'+esc(t.desc)+'</div>':'')+'</div>';}
-function renderPanel(){var tasks=filtered();var h=kpis(tasks)+'<div class="board">';board.columns.forEach(function(c){var r=buOfCol(c);var ts=sortTasks(tasks.filter(function(t){return t.colId===c.id;}));if(!ts.length)return;h+='<section class="col"><div class="colh">'+esc(c.name)+' '+(r?'<span class="bu" style="background:'+esc(r.color||'#7a2533')+'">'+esc(r.name)+'</span>':'')+'<span class="count">'+ts.length+'</span></div>'+ts.map(card).join('')+'</section>';});h+='</div>';app.innerHTML=h;bindCards();}
+function renderPanel(){var tasks=filtered();var h=kpis(tasks)+'<div class="board">';board.columns.forEach(function(c){var r=buOfCol(c);var ts=sortTasks(tasks.filter(function(t){return t.colId===c.id;}));if(!ts.length)return;h+='<section class="col"><div class="colh">'+esc(c.name)+' '+(r?'<span class="bu" style="background:'+esc(r.color||'#7a2533')+'">'+esc(r.name)+'</span>':'')+projectClassTags(c)+'<span class="count">'+ts.length+'</span></div>'+ts.map(card).join('')+'</section>';});h+='</div>';app.innerHTML=h;bindCards();}
 function renderAnalysis(){var tasks=filtered(),active=tasks.filter(function(t){return t.status!=='done';});var h=kpis(tasks)+'<div class="analysis-grid"><div class="panel"><h2>Foco para reunión</h2>';var focus=sortTasks(active.filter(function(t){return isOverdue(t)||isSoon(t)||isNoDate(t)||t.status==='blocked'||isBlocking(t);}));if(!focus.length)h+='<p class="empty">Sin focos críticos con los filtros actuales.</p>';var byBU=new Map();focus.forEach(function(t){var r=buOfTask(t),bu=(r&&r.name)||'Sin BU',dep=colOf(t).name;if(!byBU.has(bu))byBU.set(bu,new Map());if(!byBU.get(bu).has(dep))byBU.get(bu).set(dep,[]);byBU.get(bu).get(dep).push(t);});byBU.forEach(function(deps,bu){h+='<div class="group"><h3>'+esc(bu)+'</h3>';deps.forEach(function(ts,dep){h+='<b>'+esc(dep)+'</b>';ts.forEach(function(t){h+='<div class="line">• <a href="#" data-task="'+esc(t.id)+'">'+esc(t.title||'Sin título')+'</a> — '+esc(assigneeLabel(t))+' — '+esc(dueRelativeText(t))+'</div>';});});h+='</div>';});h+='</div><div class="panel"><h2>Dependencias a destrabar</h2>';var blockers=sortTasks(active.filter(isBlocking));if(!blockers.length)h+='<p class="empty">Sin tareas bloqueantes.</p>';blockers.forEach(function(t){h+='<div class="line">• <a href="#" data-task="'+esc(t.id)+'"><b>'+esc(t.title||'Sin título')+'</b></a> — '+esc(assigneeLabel(t))+' — bloquea: '+esc(blockedByTask(t).map(function(x){return x.title;}).join(', '))+'</div>';});h+='</div></div>';app.innerHTML=h;bindCards();}
 function render(){document.querySelectorAll('.tab').forEach(function(b){b.classList.toggle('active',b.dataset.view===view);});if(view==='panel')renderPanel();if(view==='analysis')renderAnalysis();}
-function openTask(id){var t=board.tasks.find(function(x){return x.id===id;});if(!t)return;var r=buOfTask(t);var subs=(t.subtasks||[]).filter(function(s){return String(s.text||'').trim();});var subsHtml=subs.length?'<div class="detail-box"><b>Subtareas</b><ul style="margin:8px 0 0 18px;padding:0">'+subs.map(function(s){return '<li style="margin:4px 0;'+(s.done?'text-decoration:line-through;color:#555':'')+'">'+(s.done?'✅ ':'☐ ')+esc(s.text)+'</li>';}).join('')+'</ul></div>':'';document.getElementById('modalBody').innerHTML='<h2>'+esc(t.title||'Sin título')+'</h2><div class="detail-grid"><div><b>Depósito:</b> '+esc(colOf(t).name)+'<br><b>BU:</b> '+esc(r?r.name:'Sin BU')+'<br><b>Responsable:</b> '+esc(assigneeLabel(t))+'<br><b>Estado:</b> '+esc(statusMap[t.status]||t.status)+'<br><b>Vencimiento:</b> '+esc(dateTextFull(t))+'</div><div><b>Prioridad:</b> '+esc(t.priority||'media')+'<br><b>Depende de:</b> '+esc(blockingTasks(t).map(function(x){return x.title;}).join(', ')||'Ninguna')+'<br><b>Bloquea a:</b> '+esc(blockedByTask(t).map(function(x){return x.title;}).join(', ')||'Ninguna')+'</div></div>'+(t.desc?'<div class="detail-box"><b>Descripción</b><br>'+esc(t.desc)+'</div>':'')+(t.meetingNote?'<div class="detail-box"><b>Comentarios</b><br>'+esc(t.meetingNote)+'</div>':'')+subsHtml;document.getElementById('modal').classList.add('open');}
+function openTask(id){var t=board.tasks.find(function(x){return x.id===id;});if(!t)return;var r=buOfTask(t);var subs=(t.subtasks||[]).filter(function(s){return String(s.text||'').trim();});var subsHtml=subs.length?'<div class="detail-box"><b>Subtareas</b><ul style="margin:8px 0 0 18px;padding:0">'+subs.map(function(s){return '<li style="margin:4px 0;'+(s.done?'text-decoration:line-through;color:#555':'')+'">'+(s.done?'✅ ':'☐ ')+esc(s.text)+'</li>';}).join('')+'</ul></div>':'';document.getElementById('modalBody').innerHTML='<h2>'+esc(t.title||'Sin título')+'</h2><div class="detail-grid"><div><b>Depósito:</b> '+esc(colOf(t).name)+'<br><b>BU:</b> '+esc(r?r.name:'Sin BU')+'<br><b>PM:</b> '+esc(pmOf(colOf(t))||'Sin asignar')+'<br><b>Tipo de producto:</b> '+esc(typeOf(colOf(t))||'Sin asignar')+'<br><b>Responsable:</b> '+esc(assigneeLabel(t))+'<br><b>Estado:</b> '+esc(statusMap[t.status]||t.status)+'<br><b>Vencimiento:</b> '+esc(dateTextFull(t))+'</div><div><b>Prioridad:</b> '+esc(t.priority||'media')+'<br><b>Depende de:</b> '+esc(blockingTasks(t).map(function(x){return x.title;}).join(', ')||'Ninguna')+'<br><b>Bloquea a:</b> '+esc(blockedByTask(t).map(function(x){return x.title;}).join(', ')||'Ninguna')+'</div></div>'+(t.desc?'<div class="detail-box"><b>Descripción</b><br>'+esc(t.desc)+'</div>':'')+(t.meetingNote?'<div class="detail-box"><b>Comentarios</b><br>'+esc(t.meetingNote)+'</div>':'')+subsHtml;document.getElementById('modal').classList.add('open');}
 function bindCards(){document.querySelectorAll('[data-task]').forEach(function(el){el.onclick=function(e){e.preventDefault();openTask(el.getAttribute('data-task'));};});}
-document.getElementById('modalClose').onclick=function(){document.getElementById('modal').classList.remove('open');};document.getElementById('modal').onclick=function(e){if(e.target.id==='modal')document.getElementById('modal').classList.remove('open');};document.addEventListener('keydown',function(e){if(e.key==='Escape')document.getElementById('modal').classList.remove('open');});document.querySelectorAll('.tab').forEach(function(b){b.onclick=function(){view=b.dataset.view;render();};});['q','fAssignee','fBU','fDep','fStatus'].forEach(function(id){document.getElementById(id).addEventListener('input',render);});document.getElementById('clear').onclick=function(){['q','fAssignee','fBU','fDep','fStatus'].forEach(function(id){document.getElementById(id).value='';});render();};fillFilters();render();
+document.getElementById('modalClose').onclick=function(){document.getElementById('modal').classList.remove('open');};document.getElementById('modal').onclick=function(e){if(e.target.id==='modal')document.getElementById('modal').classList.remove('open');};document.addEventListener('keydown',function(e){if(e.key==='Escape')document.getElementById('modal').classList.remove('open');});document.querySelectorAll('.tab').forEach(function(b){b.onclick=function(){view=b.dataset.view;render();};});['q','fAssignee','fBU','fPM','fType','fDep','fStatus'].forEach(function(id){document.getElementById(id).addEventListener('input',render);});document.getElementById('clear').onclick=function(){['q','fAssignee','fBU','fPM','fType','fDep','fStatus'].forEach(function(id){document.getElementById(id).value='';});render();};fillFilters();render();
 })();
 ${scriptEnd}
 </body></html>`;
@@ -7645,7 +7734,7 @@ function enableDragPan(el) {
   }
 
   function shouldIgnorePanStart(target) {
-    return !!target.closest('input, textarea, select, option, a, .modal, .filter-chip, .board-picker, .col-grip, .card-drag-handle, .card-check, .card-select, .tag-chip, .tag-suggestions, .ctx-menu, .completed-toggle, .add-card, .add-col, .col-menu, .col-project-summary, .col-region-badge, .assignee-picker, .assignee-manage');
+    return !!target.closest('input, textarea, select, option, a, .modal, .filter-chip, .board-picker, .col-grip, .card-drag-handle, .card-check, .card-select, .tag-chip, .tag-suggestions, .ctx-menu, .completed-toggle, .add-card, .add-col, .col-menu, .col-project-summary, .col-region-badge, .col-classifier, .assignee-picker, .assignee-manage');
   }
 
   function onPointerDown(e) {
@@ -7966,7 +8055,7 @@ const projectSummaryForm = document.getElementById('project-summary-form');
 const projectSummaryStatus = document.getElementById('project-summary-autosave');
 const projectSummaryError = document.getElementById('project-summary-error');
 let projectSummaryAutosaveTimer = null;
-function openProjectSummary(boardId, colId) {
+function openProjectSummary(boardId, colId, focusField = null) {
   const board = state.boards.find(b => b.id === boardId);
   const col = board?.columns.find(c => c.id === colId);
   if (!col) return;
@@ -7977,10 +8066,16 @@ function openProjectSummary(boardId, colId) {
   projectSummaryForm.querySelectorAll('[data-summary]').forEach(input => {
     input.value = typeof data[input.dataset.summary] === 'string' ? data[input.dataset.summary] : '';
   });
+  document.getElementById('ps-pm').value = projectPM(col);
+  document.getElementById('ps-product-type').value = projectProductType(col);
+  document.getElementById('ps-pm-options').replaceChildren(...projectPMNames(board, true).map(name => {
+    const option = document.createElement('option'); option.value = name; return option;
+  }));
   initBuPicker('ps-bu', board, col.region || '');
   projectSummaryError.hidden = true;
   projectSummaryStatus.textContent = 'Los cambios se guardan automáticamente';
   projectSummaryModal.classList.add('open');
+  if (focusField) document.getElementById(focusField)?.focus();
 }
 function readProjectSummaryForm() {
   const summary = {};
@@ -8062,7 +8157,7 @@ document.getElementById('project-summary-close').onclick = () => closeProjectSum
 projectSummaryModal.addEventListener('click', e => { if (e.target === projectSummaryModal) closeProjectSummary(); });
 document.getElementById('project-summary-copy').onclick = async () => {
   const fields = [
-    ['Marca','brand'], ['Producto','product'], ['BU','bu'], ['País','country'], ['Cliente','customer'],
+    ['Marca','brand'], ['Producto','product'], ['BU','bu'], ['PM','pm'], ['Tipo de producto','productType'], ['País','country'], ['Cliente','customer'],
     ['Supplier (origen)','supplier'], ['Bottler','bottler'], ['Vol. Y1 (cajas 9L)','volume'],
     ['Presentación','format'], ['Lanzamiento','launch'], ['Stage','stage'], ['Descripción','description']
   ];
