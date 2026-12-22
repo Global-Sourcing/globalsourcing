@@ -3205,6 +3205,58 @@
     line-height: 1.25;
   }
 
+  /* === GoSo: hipervínculos y resumen por proyecto === */
+  .col-bu-row { display:flex; align-items:center; padding:5px 11px 6px; border-bottom:1px solid var(--line-soft); background:var(--paper-2); }
+  .col-bu-row .col-region-badge { max-width:100%; height:23px !important; padding:0 8px !important; display:inline-flex; gap:5px; align-items:center; letter-spacing:.02em !important; font-size:10px !important; cursor:pointer; }
+  .col-bu-row .col-region-badge span { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .col-bu-row .col-region-badge svg { flex:none; }
+  .col-bu-row .col-region-badge:focus-visible { outline:2px solid var(--gold); outline-offset:2px; }
+  #rich-link-modal, #column-bu-modal { align-items:center; padding:18px; z-index:450; }
+  #rich-link-modal .modal, #column-bu-modal .modal { max-width:460px; }
+  #rich-link-modal .modal-body, #column-bu-modal .modal-body { padding-bottom:12px; }
+  #rich-link-modal .field input, #column-bu-modal .field input, #column-bu-modal .field select, #project-summary-modal .field select { width:100%; font-size:13px; }
+  #rich-link-modal .modal-footer, #column-bu-modal .modal-footer { align-items:center; flex-wrap:wrap; }
+  .inline-field-error { min-height:15px; font-size:11px; color:#a4262c; margin-top:4px; }
+  #rich-link-modal [hidden], #column-bu-modal [hidden], #project-summary-modal [hidden] { display:none !important; }
+  .rich-link-btn { touch-action:manipulation; }
+  .col-project-summary {
+    display:inline-flex; align-items:center; justify-content:center; flex:0 0 25px;
+    width:25px; height:25px; padding:0; border:1px solid var(--line); border-radius:5px;
+    background:var(--paper); color:var(--ink-mute); cursor:pointer;
+  }
+  .col-project-summary:hover,.col-project-summary:focus-visible { color:var(--wine); background:var(--wine-tint); border-color:var(--wine); }
+  .col-project-summary.has-summary { color:var(--wine); border-color:var(--wine); }
+  .rich-label-row { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:5px; }
+  #task-modal .rich-label-row label, #task-modal .rich-label-row .comment-entry-label { margin:0; }
+  .rich-link-btn { display:inline-flex; align-items:center; gap:4px; border:1px solid var(--line); border-radius:4px; background:var(--paper); color:#0563c1; font:inherit; font-size:11px; padding:3px 7px; cursor:pointer; white-space:nowrap; }
+  .rich-link-btn:hover,.rich-link-btn:focus-visible { background:#e8f2ff; border-color:#0563c1; }
+  #task-modal #t-desc { display:none !important; }
+  #task-modal #t-desc-editor {
+    width:100%; min-height:92px; height:110px; max-height:none; resize:vertical; overflow:auto;
+    padding:8px 10px; background:var(--paper-2); border:1px solid var(--line); border-radius:var(--radius);
+    font:inherit; font-size:12px; color:var(--ink); line-height:1.5; white-space:pre-wrap; overflow-wrap:anywhere;
+  }
+  #task-modal #t-desc-editor:focus { outline:none; border-color:var(--gold); background:var(--paper); box-shadow:0 0 0 3px rgba(164,117,53,.15); }
+  #task-modal #t-desc-editor:empty:before { content:attr(data-placeholder); color:var(--ink-mute); pointer-events:none; }
+  #task-modal #t-desc-editor a, #task-modal #t-new-comment a, #task-modal .rich-comment-body a, .card-desc a {
+    color:#0563c1 !important; text-decoration:underline !important; text-underline-offset:2px; overflow-wrap:anywhere; cursor:pointer;
+  }
+  .card-desc { white-space:pre-line; overflow-wrap:anywhere; }
+  #project-summary-modal { align-items:center; padding:18px; }
+  #project-summary-modal .modal { max-width:690px; max-height:calc(100dvh - 36px); display:flex; flex-direction:column; overflow:hidden; }
+  #project-summary-modal .modal-header { flex:0 0 auto; }
+  #project-summary-modal .modal-body { overflow:auto; }
+  #project-summary-modal .modal-footer { flex:0 0 auto; }
+  .project-summary-kicker { display:block; font-size:10px; font-weight:700; letter-spacing:.09em; text-transform:uppercase; color:var(--wine); margin-bottom:3px; }
+  .project-summary-title { overflow-wrap:anywhere; }
+  .project-summary-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px 16px; }
+  #project-summary-modal .field { margin:0; min-width:0; }
+  #project-summary-modal .field label { letter-spacing:.055em; }
+  #project-summary-modal .field input, #project-summary-modal .field textarea { font-size:13px; padding:8px 10px; }
+  #project-summary-modal .field textarea { min-height:90px; }
+  .project-summary-wide { grid-column:1 / -1; }
+  #project-summary-modal .modal-footer { align-items:center; flex-wrap:wrap; }
+  @media(max-width:560px) { .project-summary-grid { grid-template-columns:1fr; } #project-summary-modal .modal-body { padding:14px 17px; } }
 </style>
 </head>
 <body>
@@ -3273,7 +3325,6 @@
   </div>
   <div class="filter-divider"></div>
   <button class="view-btn active" id="view-board" type="button">Panel</button>
-  <button class="view-btn" id="view-gantt" type="button">Gantt</button>
   <button class="view-btn" id="view-analysis" type="button">Análisis</button>
   <div class="filter-divider"></div>
   <button class="filter-chip" id="filter-assignee" type="button">
@@ -3334,9 +3385,6 @@
 
 <main id="board-main">
   <div class="board" id="board"></div>
-</main>
-<main id="gantt-main" class="gantt-main" hidden>
-  <div id="gantt-board" class="gantt-board"></div>
 </main>
 <main id="analysis-main" class="analysis-main" hidden>
   <div id="analysis-board" class="analysis-board"></div>
@@ -3435,16 +3483,17 @@
         </section>
         <section class="task-right">
           <div class="field field-fill">
-            <label>Descripción</label>
-            <textarea id="t-desc" placeholder="Breve explicación de la tarea…"></textarea>
+            <div class="rich-label-row"><label id="desc-label">Descripción</label><button type="button" class="rich-link-btn" data-link-editor="t-desc-editor" title="Seleccioná texto y presioná Ctrl+K. Ctrl+clic abre el vínculo."><svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 9.5l3-3M5.8 10.2l-1 1a2.5 2.5 0 0 1-3.5-3.5l3-3a2.5 2.5 0 0 1 3.5 0m.4 7.1a2.5 2.5 0 0 0 3.5 0l3-3a2.5 2.5 0 0 0-3.5-3.5l-1 1"/></svg> Vínculo</button></div>
+            <textarea id="t-desc" hidden aria-hidden="true" tabindex="-1"></textarea>
+            <div id="t-desc-editor" contenteditable="true" role="textbox" aria-labelledby="desc-label" aria-multiline="true" data-placeholder="Breve explicación de la tarea…"></div>
           </div>
           <div class="field field-fill">
             <label>Actualizaciones</label>
             <div class="comments-box">
               <textarea id="t-meeting-note" style="display:none" aria-hidden="true" tabindex="-1"></textarea>
               <div class="comment-entry-box">
-                <span class="comment-entry-label">Nueva actualización</span>
-                <div id="t-new-comment" contenteditable="true" role="textbox" aria-multiline="true" data-placeholder="Escribí y pegá capturas aquí (Ctrl+V)…"></div>
+                <div class="rich-label-row"><span class="comment-entry-label" id="comment-entry-label">Nueva actualización</span><button type="button" class="rich-link-btn" data-link-editor="t-new-comment" title="Seleccioná texto y presioná Ctrl+K. Ctrl+clic abre el vínculo."><svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 9.5l3-3M5.8 10.2l-1 1a2.5 2.5 0 0 1-3.5-3.5l3-3a2.5 2.5 0 0 1 3.5 0m.4 7.1a2.5 2.5 0 0 0 3.5 0l3-3a2.5 2.5 0 0 0-3.5-3.5l-1 1"/></svg> Vínculo</button></div>
+                <div id="t-new-comment" contenteditable="true" role="textbox" aria-labelledby="comment-entry-label" aria-multiline="true" data-placeholder="Escribí y pegá capturas aquí (Ctrl+V)…"></div>
                 <div class="comment-entry-actions">
                   <input type="date" id="t-comment-date" aria-label="Fecha del comentario" />
                   <button type="button" class="btn btn-compact" id="t-cancel-comment-edit" style="display:none">Cancelar</button>
@@ -3469,6 +3518,70 @@
         <button class="btn btn-primary" data-close>Listo</button>
       </div>
     </div>    </div>
+  </div>
+</div>
+
+<!-- HYPERLINK MODAL -->
+<div class="modal-backdrop" id="rich-link-modal" role="dialog" aria-modal="true" aria-labelledby="rich-link-title">
+  <div class="modal">
+    <div class="modal-header"><h2 id="rich-link-title">Insertar vínculo</h2><button type="button" class="modal-close" id="rich-link-close" aria-label="Cerrar">&times;</button></div>
+    <div id="rich-link-form">
+      <div class="modal-body">
+        <div class="field"><label for="rich-link-text">Texto para mostrar</label><input type="text" id="rich-link-text" autocomplete="off" placeholder="Ej. Especificaciones técnicas"></div>
+        <div class="field"><label for="rich-link-url">Dirección del vínculo</label><input type="text" id="rich-link-url" inputmode="url" autocomplete="off" placeholder="https://…"><div id="rich-link-error" class="inline-field-error" role="alert"></div></div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-ghost" id="rich-link-remove" hidden>Quitar vínculo</button>
+        <div class="right" style="margin-left:auto"><button type="button" class="btn" id="rich-link-cancel">Cancelar</button><button type="button" class="btn btn-primary" id="rich-link-save">Insertar</button></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- COLUMN BU MODAL -->
+<div class="modal-backdrop" id="column-bu-modal" role="dialog" aria-modal="true" aria-labelledby="column-bu-title">
+  <div class="modal">
+    <div class="modal-header"><div><span class="project-summary-kicker">Asignar BU</span><h2 id="column-bu-title"></h2></div><button type="button" class="modal-close" id="column-bu-close" aria-label="Cerrar">&times;</button></div>
+    <div id="column-bu-form">
+      <div class="modal-body">
+        <div class="field"><label for="column-bu-select">BU</label><select id="column-bu-select"></select></div>
+        <div class="field" id="column-bu-new-wrap" hidden><label for="column-bu-new">Nombre de la nueva BU</label><input type="text" id="column-bu-new" placeholder="Ej. NABU" autocomplete="off"></div>
+        <div class="inline-field-error" id="column-bu-error" role="alert"></div>
+      </div>
+      <div class="modal-footer"><div class="right" style="margin-left:auto"><button type="button" class="btn" id="column-bu-cancel">Cancelar</button><button type="button" class="btn btn-primary" id="column-bu-save">Guardar BU</button></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- PROJECT SUMMARY MODAL -->
+<div class="modal-backdrop" id="project-summary-modal" role="dialog" aria-modal="true" aria-labelledby="project-summary-title">
+  <div class="modal">
+    <div class="modal-header">
+      <div><span class="project-summary-kicker">Resumen del proyecto</span><h2 class="project-summary-title" id="project-summary-title"></h2></div>
+      <button type="button" class="modal-close" id="project-summary-close" aria-label="Cerrar">&times;</button>
+    </div>
+    <div id="project-summary-form" style="display:contents">
+      <div class="modal-body">
+        <div class="project-summary-grid">
+          <div class="field"><label for="ps-brand">Marca</label><input type="text" id="ps-brand" data-summary="brand"></div>
+          <div class="field"><label for="ps-product">Producto</label><input type="text" id="ps-product" data-summary="product"></div>
+          <div class="field"><label for="ps-bu">BU</label><select id="ps-bu"></select><div id="ps-bu-new-wrap" hidden style="margin-top:6px"><label for="ps-bu-new">Nueva BU</label><input type="text" id="ps-bu-new" placeholder="Ej. NABU" autocomplete="off"></div><div class="inline-field-error" id="ps-bu-error" role="alert" hidden></div></div>
+          <div class="field"><label for="ps-country">País (cliente)</label><input type="text" id="ps-country" data-summary="country"></div>
+          <div class="field"><label for="ps-customer">Cliente</label><input type="text" id="ps-customer" data-summary="customer"></div>
+          <div class="field"><label for="ps-supplier">Supplier (origen)</label><input type="text" id="ps-supplier" data-summary="supplier"></div>
+          <div class="field"><label for="ps-bottler">Bottler</label><input type="text" id="ps-bottler" data-summary="bottler"></div>
+          <div class="field"><label for="ps-volume">Vol. Y1 (cajas 9L)</label><input type="text" id="ps-volume" data-summary="volume" placeholder="Ej. 10.000"></div>
+          <div class="field"><label for="ps-format">Presentación</label><input type="text" id="ps-format" data-summary="format" placeholder="Ej. 12 × 750 ml"></div>
+          <div class="field"><label for="ps-launch">Lanzamiento</label><input type="text" id="ps-launch" data-summary="launch" placeholder="Fecha o mes/año"></div>
+          <div class="field project-summary-wide"><label for="ps-stage">Stage</label><input type="text" id="ps-stage" data-summary="stage" list="ps-stage-options" autocomplete="off"><datalist id="ps-stage-options"><option value="BC recibido"><option value="1° Feedback"><option value="Cotización enviada"><option value="Respuesta bottler"><option value="Prefactibilidad completa"><option value="Gate 1 presentado"><option value="Gate 1 aprobado"><option value="Gate 2 aprobado"><option value="Gate 3 aprobado"><option value="1ª Producción"><option value="Lanzado"><option value="Stand by"><option value="Cancelado"></datalist></div>
+          <div class="field project-summary-wide"><label for="ps-description">Descripción</label><textarea id="ps-description" data-summary="description" placeholder="Breve recap del proyecto…" rows="3"></textarea></div>
+        </div>
+      </div>
+      <div class="modal-footer"><div id="project-summary-error" class="inline-field-error" role="alert" hidden></div>
+        <button type="button" class="btn btn-ghost" id="project-summary-copy">Copiar resumen</button>
+        <div class="right"><button type="button" class="btn" id="project-summary-cancel">Cancelar</button><button type="button" class="btn btn-primary" id="project-summary-save">Guardar resumen</button></div>
+      </div>
+    </div>
   </div>
 </div>
 
@@ -3566,7 +3679,7 @@
       <button class="modal-close" data-close-regions>&times;</button>
     </div>
     <div class="modal-body">
-      <p class="help-hint" style="margin-bottom:12px">Podés crear, renombrar, cambiar color o eliminar BUs. Después las elegís desde el badge BU de cada depósito.</p>
+      <p class="help-hint" style="margin-bottom:12px">Podés crear, renombrar, cambiar color o eliminar BUs. Asigná una BU desde el menú de opciones de cada columna o desde su resumen.</p>
       <div class="tag-admin-list" id="region-admin-list"></div>
       <div class="member-add-row" style="margin-top:12px">
         <input type="text" id="region-admin-add-input" placeholder="Nueva BU…" autocomplete="off" />
@@ -3593,7 +3706,7 @@ function unlockApp() {
   const error = document.getElementById('passwordError');
   const value = input ? input.value : '';
   if (value === APP_PASSWORD) {
-    sessionStorage.setItem('goso_unlocked', '1');
+    try { sessionStorage.setItem('goso_unlocked', '1'); } catch (_) { /* preview without storage */ }
     const lock = document.getElementById('lockScreen');
     if (lock) lock.classList.add('hidden');
     if (error) error.classList.remove('show');
@@ -3607,7 +3720,9 @@ function unlockApp() {
 window.addEventListener('DOMContentLoaded', () => {
   const lock = document.getElementById('lockScreen');
   const input = document.getElementById('appPassword');
-  if (sessionStorage.getItem('goso_unlocked') === '1') {
+  let unlocked = false;
+  try { unlocked = sessionStorage.getItem('goso_unlocked') === '1'; } catch (_) {}
+  if (unlocked) {
     if (lock) lock.classList.add('hidden');
     initSupabaseAfterUnlock();
   } else if (input) {
@@ -3620,7 +3735,8 @@ window.addEventListener('DOMContentLoaded', () => {
    Single-file HTML tool with kanban, dependencies, and meeting minutes
    ===================================================================== */
 
-const STORAGE_KEY = 'global_sourcing_pm_v2';
+const LOCAL_FILE_PREVIEW = location.protocol === 'file:' || window.origin === 'null';
+const STORAGE_KEY = LOCAL_FILE_PREVIEW ? 'global_sourcing_pm_preview_v3' : 'global_sourcing_pm_v2';
 const LEGACY_KEY = 'cellar_pm_v1';
 const TAG_COLORS = ['rose','amber','leaf','sky','plum','sand','red','orange','yellow','lime','green','teal','cyan','blue','indigo','violet','pink','gray'];
 const REGION_COLORS = ['#5b5fc7', '#107c10', '#c19c00', '#d83b01', '#881798', '#0078d4', '#498205', '#a4262c', '#038387', '#8764b8'];
@@ -3638,8 +3754,12 @@ const STATUSES = {
   done:     { label: 'Hecho',     icon: '●' }
 };
 
+let storageUnavailable = false;
+let storageWarningShown = false;
 let state = loadState();
 let editingTaskId = null;
+let projectSummaryEditing = null;
+let columnBuEditing = null;
 let pendingNewTaskId = null;
 let pendingNewTaskCreatedDate = null;
 let selectedTasks = new Set(); // IDs of tasks selected for the minute
@@ -3782,7 +3902,7 @@ function loadState() {
     }
     if (!s) {
       // Try legacy migration
-      const legacyRaw = localStorage.getItem(LEGACY_KEY);
+      const legacyRaw = !LOCAL_FILE_PREVIEW ? localStorage.getItem(LEGACY_KEY) : null;
       if (legacyRaw) {
         const legacy = JSON.parse(legacyRaw);
         if (legacy.columns && legacy.tasks) {
@@ -3804,11 +3924,11 @@ function loadState() {
 }
 
 function normalizeState(s) {
+  if (s.view !== 'analysis') s.view = 'board';
   // Ensure each board has members[], hiddenCompletedByCol{} and each task has createdDate
   (s.boards || []).forEach(b => {
     if (!b.hiddenCompletedByCol || typeof b.hiddenCompletedByCol !== 'object') b.hiddenCompletedByCol = {};
-    if (!Array.isArray(b.regions)) b.regions = [];
-    (b.columns || []).forEach(c => { if (typeof c.region !== 'string') c.region = ''; });
+    normalizeBoardRegions(b);
     if (!Array.isArray(b.members)) {
       // Seed members from existing assignees on this board
       const set = new Set();
@@ -3831,11 +3951,28 @@ function normalizeState(s) {
   return s;
 }
 function localSaveState() {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    storageUnavailable = false;
+    return true;
+  } catch (err) {
+    // Preview iframes can block storage regardless of whether JS is allowed.
+    // Other storage errors (e.g. quota exceeded) still surface to the caller.
+    if (LOCAL_FILE_PREVIEW && (err?.name === 'SecurityError' || err?.name === 'NotAllowedError')) {
+      storageUnavailable = true;
+      if (!storageWarningShown) { storageWarningShown = true; console.warn('Vista previa sin almacenamiento: cambios temporales'); }
+      return false;
+    }
+    throw err;
+  }
 }
 function saveState() {
-  localSaveState();
+  const persisted = localSaveState();
   scheduleSupabaseAutosave();
+  return persisted;
+}
+function savedMessage(message) {
+  return storageUnavailable ? message + ' (solo en esta sesión; descargá el HTML para guardar localmente)' : message;
 }
 
 
@@ -3869,6 +4006,7 @@ function ensureSupabaseClient() {
 }
 
 async function initSupabaseAfterUnlock() {
+  if (LOCAL_FILE_PREVIEW) { toast('Vista local · sin sincronización con Supabase'); return; }
   if (supabaseLoadStarted) return;
   supabaseLoadStarted = true;
   try {
@@ -4005,7 +4143,9 @@ async function handleSupabaseConflict() {
       state = normalizeState(row.data);
       supabaseVersion = row.version || supabaseVersion;
       localSaveState();
-      closeTaskModal();
+      closeTaskModal(true);
+      closeProjectSummary();
+      closeColumnBu();
       render();
       toast('Versión actualizada desde Supabase');
     }
@@ -4025,8 +4165,8 @@ function subscribeToSupabaseChanges() {
           if (!next || !isValidRemoteState(next.data)) return;
           if (supabaseVersion && next.version <= supabaseVersion) return;
 
-          if (editingTaskId) {
-            toast('Hay cambios nuevos en Supabase. Cerrá la tarea y recargá si querés actualizarlos.');
+          if (editingTaskId || projectSummaryEditing || columnBuEditing) {
+            toast('Hay cambios nuevos en Supabase. Cerrá el editor y recargá si querés actualizarlos.');
             return;
           }
 
@@ -4101,17 +4241,45 @@ function sampleTask(colId, title, tags) {
 function id() { return Math.random().toString(36).slice(2,10); }
 
 
+function regionKey(value) {
+  return String(value || '').trim().toLocaleLowerCase('es');
+}
+function normalizeBoardRegions(board) {
+  const catalog = Array.isArray(board.regions) ? board.regions : [];
+  const regions = [];
+  const seen = new Map();
+  for (const original of catalog) {
+    const name = typeof original === 'string' ? original.trim() : String(original?.name || '').trim();
+    const key = regionKey(name);
+    if (!key || seen.has(key)) continue;
+    const color = typeof original?.color === 'string' && /^#[0-9a-f]{3,8}$/i.test(original.color) ? original.color : REGION_COLORS[regions.length % REGION_COLORS.length];
+    const region = { ...(typeof original === 'object' && original ? original : {}), name, color };
+    regions.push(region); seen.set(key, region);
+  }
+  for (const col of board.columns || []) {
+    const name = typeof col.region === 'string' ? col.region.trim() : String(col.projectSummary?.bu || '').trim();
+    const key = regionKey(name);
+    if (!key || key === '__no_region__') { col.region = ''; continue; }
+    if (!seen.has(key)) {
+      const region = { name, color: REGION_COLORS[regions.length % REGION_COLORS.length] };
+      regions.push(region); seen.set(key, region);
+    }
+    col.region = seen.get(key).name;
+  }
+  board.regions = regions;
+}
 function ensureRegionCatalog(board = currentBoard()) {
-  if (!board.regions) board.regions = [];
+  if (!Array.isArray(board.regions)) board.regions = [];
   return board.regions;
 }
 function getRegion(name, board = currentBoard()) {
-  if (!name || name === '__no_region__') return null;
-  return ensureRegionCatalog(board).find(r => r.name === name) || null;
+  const key = regionKey(name);
+  if (!key || key === '__no_region__') return null;
+  return ensureRegionCatalog(board).find(r => regionKey(r.name) === key) || null;
 }
 function createRegion(name, board = currentBoard()) {
-  name = (name || '').trim();
-  if (!name) return null;
+  name = String(name || '').trim();
+  if (!name || regionKey(name) === '__no_region__') return null;
   const existing = getRegion(name, board);
   if (existing) return existing;
   const regions = ensureRegionCatalog(board);
@@ -4119,26 +4287,20 @@ function createRegion(name, board = currentBoard()) {
   regions.push(region);
   return region;
 }
+function setColumnRegion(board, col, name) {
+  const found = name ? createRegion(name, board) : null;
+  col.region = found?.name || '';
+  return col.region;
+}
 function renderRegionBadge(col) {
   const region = getRegion(col.region);
-  if (!region) return `<button type="button" class="col-region-badge is-empty" title="Asignar BU">BU</button>`;
-  return `<button type="button" class="col-region-badge" style="background:${escapeAttr(region.color)}" title="BU: ${escapeAttr(region.name)}">${escapeHtml(region.name)}</button>`;
-}
-function renderGanttRegionBadge(col) {
-  const region = getRegion(col.region);
-  if (!region) return '';
-  return `<span class="region-badge" style="background:${escapeAttr(region.color)}">${escapeHtml(region.name)}</span>`;
+  const name = region?.name || col.region || '';
+  if (!name) return '';
+  const chevron = '<svg viewBox="0 0 12 12" width="9" height="9" fill="none" stroke="currentColor" stroke-width="1.5"><path d="m3 4.5 3 3 3-3"/></svg>';
+  return `<button type="button" class="col-region-badge" ${region ? 'style="background:'+escapeAttr(region.color)+'"' : ''} title="Asignar o cambiar BU" aria-label="Asignar BU de ${escapeAttr(col.name)}: ${escapeAttr(name || 'Sin BU')}"><span>${escapeHtml(name)}</span>${chevron}</button>`;
 }
 function showRegionMenu(x, y, colId) {
-  const board = currentBoard();
-  const col = board.columns.find(c => c.id === colId);
-  if (!col) return;
-  const items = [];
-  items.push({ label: 'Sin BU', fn: () => { col.region = ''; saveState(); render(); } });
-  ensureRegionCatalog(board).forEach(r => {
-    items.push({ label: `BU: ${r.name}`, fn: () => { col.region = r.name; saveState(); render(); } });
-  });
-  showCtxMenu(x, y, items);
+  openColumnBu(currentBoard().id, colId);
 }
 function focusSummaryLine(t, board, opts = {}) {
   const col = board.columns.find(c => c.id === t.colId);
@@ -4229,19 +4391,11 @@ function render() {
   if (syncDependencyStatuses(board)) saveState();
   document.getElementById('current-board-name').textContent = board.name;
   renderBoardPickerList();
-  const view = state.view || 'board';
+  const view = state.view === 'analysis' ? 'analysis' : 'board';
   document.getElementById('board-main').hidden = view !== 'board';
-  document.getElementById('gantt-main').hidden = view !== 'gantt';
   document.getElementById('analysis-main').hidden = view !== 'analysis';
   document.getElementById('view-board').classList.toggle('active', view === 'board');
-  document.getElementById('view-gantt').classList.toggle('active', view === 'gantt');
   document.getElementById('view-analysis').classList.toggle('active', view === 'analysis');
-  if (view === 'gantt') {
-    renderGanttView();
-    updateSelectionBar();
-    updateFilterResultCount();
-    return;
-  }
   if (view === 'analysis') {
     renderAnalysisView();
     updateSelectionBar();
@@ -4329,12 +4483,14 @@ function renderColumn(col) {
       </div>
       <div class="col-title">
         <input class="col-title-text" value="${escapeHtml(col.name)}" />
+        <button type="button" class="col-project-summary ${hasProjectSummary(col) ? 'has-summary' : ''}" title="Resumen del proyecto" aria-label="Resumen del proyecto: ${escapeHtml(col.name)}"><svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="1.8" width="10" height="12.4" rx="1.3"/><path d="M5.5 5h5M5.5 8h5M5.5 11h3"/></svg></button>
         <span class="col-count">${allColTasks.length}</span>
       </div>
       <button class="col-menu" title="Opciones">
         <svg viewBox="0 0 16 16" width="14" height="14" fill="currentColor"><circle cx="3" cy="8" r="1.4"/><circle cx="8" cy="8" r="1.4"/><circle cx="13" cy="8" r="1.4"/></svg>
       </button>
     </div>
+    ${col.region ? `<div class="col-bu-row">${renderRegionBadge(col)}</div>` : ''}
     <button class="add-card add-card-top">+ Agregar tarea</button>
     <div class="cards"></div>
   `;
@@ -4344,26 +4500,23 @@ function renderColumn(col) {
     col.name = titleInput.value.trim() || 'Sin nombre';
     saveState();
   });
+  wrap.querySelector('.col-project-summary').addEventListener('click', e => { e.stopPropagation(); openProjectSummary(board.id, col.id); });
   const regionBadge = wrap.querySelector('.col-region-badge');
   if (regionBadge) {
     regionBadge.addEventListener('click', (e) => {
       e.stopPropagation();
-      const board = currentBoard();
-      if (ensureRegionCatalog(board).length === 0) {
-        toast('Primero creá una BU desde el filtro BU → Editar BU');
-        return;
-      }
-      showRegionMenu(e.clientX, e.clientY, col.id);
+      openColumnBu(board.id, col.id);
     });
   }
 
   wrap.querySelector('.col-menu').addEventListener('click', (e) => {
     e.stopPropagation();
     showCtxMenu(e.clientX, e.clientY, [
+      { label: 'Resumen del proyecto', fn: () => openProjectSummary(board.id, col.id) },
       { label: 'Renombrar', fn: () => titleInput.focus() },
       { label: 'Mover a la izquierda', fn: () => moveColumn(col.id, -1) },
       { label: 'Mover a la derecha',   fn: () => moveColumn(col.id, +1) },
-      { label: 'Asignar BU', fn: () => showRegionMenu(e.clientX, e.clientY, col.id) },
+      { label: 'Asignar BU', fn: () => openColumnBu(board.id, col.id) },
       { label: 'Eliminar columna', danger: true, fn: () => {
         if (confirm(`Eliminar columna "${col.name}" y todas sus tareas?`)) {
           const b = currentBoard();
@@ -4576,7 +4729,7 @@ function renderCard(t) {
       <div class="card-check ${t.status === 'done' ? 'done' : ''}" title="Marcar como hecho"></div>
       <div class="card-title">${escapeHtml(t.title || 'Sin título')}</div>
     </div>
-    ${t.desc ? `<div class="card-desc">${escapeHtml(t.desc)}</div>` : ''}
+    ${t.desc ? `<div class="card-desc">${getDescriptionHtml(t)}</div>` : ''}
     <div class="card-meta">
       ${assigneeHtml}
       ${subTotal > 0 ? `<span title="Subtareas">
@@ -4626,9 +4779,10 @@ function renderCard(t) {
     updateSelectionBar();
   });
 
-  el.addEventListener('click', (e) => { if (!el.classList.contains('dragging')) openTaskModal(t.id); });
+  el.addEventListener('click', (e) => { if (e.target.closest('a')) return; if (!el.classList.contains('dragging')) openTaskModal(t.id); });
 
   el.addEventListener('contextmenu', (e) => {
+    if (e.target.closest('a')) return;
     e.preventDefault();
     e.stopPropagation();
     showCtxMenu(e.clientX, e.clientY, [
@@ -4807,6 +4961,8 @@ function openTaskModal(taskId, isNew = false) {
   document.getElementById('task-modal-title').textContent = taskColumn ? `Depósito: ${taskColumn.name}` : 'Depósito sin nombre';
   document.getElementById('t-title').value = t.title;
   document.getElementById('t-desc').value = t.desc || '';
+  document.getElementById('t-desc-editor').innerHTML = getDescriptionHtml(t);
+  resetRichEditorSelection();
   document.getElementById('t-date').value = t.date || '';
   document.getElementById('t-priority').value = t.priority || 'medium';
   document.getElementById('t-create-date').value = t.createdDate || todayISO();
@@ -4934,28 +5090,32 @@ function isNewTaskDraftEmpty(task) {
     hasAssignees || hasTags || hasSubtasks || hasDeps || hasComments || hasUnsubmittedComment
   );
 }
-function closeTaskModal() {
+function closeTaskModal(discard = false) {
   clearTimeout(autosaveTimer);
+  if (richLinkDraft) closeRichLink(false);
   const taskId = editingTaskId;
-  if (taskId && pendingNewTaskId === taskId) {
-    const board = currentBoard();
-    const task = board.tasks.find(t => t.id === taskId);
-    if (isNewTaskDraftEmpty(task)) {
-      board.tasks = board.tasks.filter(t => t.id !== taskId);
-      selectedTasks.delete(taskId);
-      saveState();
-      render();
-    } else {
-      // Si escribió o pegó una captura en el comentario, conservarla al salir.
-      const commentEditor = document.getElementById('t-new-comment');
-      if (commentEditor && escapeRichCommentHtml(commentEditor) && !editingCommentEntryId) addDatedComment();
-      commitTaskModalFields(true);
+  const board = currentBoard();
+  const task = taskId ? board.tasks.find(t => t.id === taskId) : null;
+  if (!discard && task) {
+    const commentEditor = document.getElementById('t-new-comment');
+    if (commentEditor && escapeRichCommentHtml(commentEditor)) {
+      // No perder una actualización si se pulsa Listo sin pasar por Agregar.
+      if (!addDatedComment(false)) return false;
     }
-    pendingNewTaskId = null;
-    pendingNewTaskCreatedDate = null;
+    if (pendingNewTaskId === taskId) {
+      if (isNewTaskDraftEmpty(task)) {
+        board.tasks = board.tasks.filter(t => t.id !== taskId);
+        selectedTasks.delete(taskId);
+        saveState(); render();
+      } else commitTaskModalFields(true);
+    }
+  }
+  if (pendingNewTaskId === taskId) {
+    pendingNewTaskId = null; pendingNewTaskCreatedDate = null;
   }
   taskModal.classList.remove('open');
   editingTaskId = null;
+  return true;
 }
 
 function formatCommentDate(iso) {
@@ -4967,22 +5127,268 @@ function formatCommentDate(iso) {
 
 // Los comentarios anteriores permanecen en meetingNote. Las nuevas actualizaciones
 // se guardan con texto e imágenes intercaladas en commentEntries.
-function escapeRichCommentHtml(editor) {
-  const walk = (node) => {
+function plainToRichHtml(value) {
+  return escapeHtml(String(value || '')).replace(/\r\n|\r|\n/g, '<br>');
+}
+function safeLinkUrl(value) {
+  let raw = String(value || '').trim();
+  if (/^(?:[a-z0-9-]+\.)+[a-z]{2,}(?::\d+)?(?:[/?#]|$)/i.test(raw)) raw = 'https://' + raw;
+  if (!/^(https?:\/\/|mailto:)/i.test(raw)) return '';
+  try {
+    const parsed = new URL(raw);
+    if (!['https:', 'http:', 'mailto:'].includes(parsed.protocol)) return '';
+    return parsed.href;
+  } catch (_) { return ''; }
+}
+function linkMarkup(href, inner) {
+  return '<a href="' + escapeHtml(href) + '" target="_blank" rel="noopener noreferrer">' + inner + '</a>';
+}
+function sanitizeEditor(editor, allowImages = false) {
+  const isBlock = node => node.nodeType === 1 && ['DIV','P','LI'].includes(node.tagName);
+  const walkChildren = parent => {
+    let output = '';
+    for (const node of parent.childNodes) {
+      if (isBlock(node)) {
+        if (output && !output.endsWith('<br>')) output += '<br>';
+        const inner = walkChildren(node);
+        output += inner || '<br>';
+        if (inner && !inner.endsWith('<br>')) output += '<br>';
+      } else output += walk(node);
+    }
+    return output;
+  };
+  const walk = node => {
     if (node.nodeType === 3) return escapeHtml(node.textContent || '');
     if (node.nodeType !== 1) return '';
-    if (node.tagName === 'IMG') {
+    const tag = node.tagName;
+    if (['SCRIPT','STYLE','IFRAME','OBJECT','EMBED','SVG','MATH','TEMPLATE'].includes(tag)) return '';
+    if (tag === 'IMG') {
       const src = node.getAttribute('src') || '';
-      return /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/i.test(src)
+      return allowImages && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/i.test(src)
         ? '<img src="' + src + '" alt="Captura de pantalla">' : '';
     }
-    if (node.tagName === 'BR') return '<br>';
-    const inner = [...node.childNodes].map(walk).join('');
-    if (node.tagName === 'DIV' || node.tagName === 'P') return inner + '<br>';
+    if (tag === 'BR') return '<br>';
+    const inner = walkChildren(node);
+    if (tag === 'A') {
+      const href = safeLinkUrl(node.getAttribute('href'));
+      return href && inner ? linkMarkup(href, inner) : inner;
+    }
     return inner;
   };
-  return [...editor.childNodes].map(walk).join('').replace(/(?:<br>)+$/,'').trim();
+  return walkChildren(editor).replace(/(?:<br>)+$/, '').trim();
 }
+function parseRichHtml(html) {
+  const template = document.createElement('template');
+  template.innerHTML = String(html || '');
+  return template.content;
+}
+function sanitizeRichHtml(html, allowImages = false) {
+  return sanitizeEditor(parseRichHtml(html), allowImages);
+}
+function richHtmlToPlain(html) {
+  const content = parseRichHtml(html);
+  content.querySelectorAll('br').forEach(br => br.replaceWith(document.createTextNode('\n')));
+  return content.textContent.trim();
+}
+function getDescriptionHtml(task) {
+  if (typeof task.descHtml === 'string' && task.descHtmlPlain === task.desc) {
+    const safe = sanitizeRichHtml(task.descHtml);
+    if (richHtmlToPlain(safe) === String(task.desc || '').trim()) return safe;
+  }
+  return plainToRichHtml(task.desc);
+}
+function escapeRichCommentHtml(editor) { return sanitizeEditor(editor, true); }
+
+// Selección independiente de los dos editores. La ventana no usa prompt del navegador.
+const richEditorSelections = new Map();
+let richLinkDraft = null;
+const richLinkModal = document.getElementById('rich-link-modal');
+const richLinkForm = document.getElementById('rich-link-form');
+const richLinkText = document.getElementById('rich-link-text');
+const richLinkUrl = document.getElementById('rich-link-url');
+const richLinkError = document.getElementById('rich-link-error');
+function resetRichEditorSelection() { richEditorSelections.clear(); }
+function rangeInEditor(editor, range) {
+  return !!range && editor.contains(range.startContainer) && editor.contains(range.endContainer);
+}
+function captureRichRange(editor) {
+  const sel = window.getSelection();
+  if (sel?.rangeCount) {
+    const range = sel.getRangeAt(0);
+    if (rangeInEditor(editor, range)) {
+      const saved = range.cloneRange();
+      richEditorSelections.set(editor.id, saved);
+      return saved;
+    }
+  }
+  return null;
+}
+function currentRichRange(editor) {
+  const now = captureRichRange(editor);
+  if (now) return now.cloneRange();
+  const saved = richEditorSelections.get(editor.id);
+  if (rangeInEditor(editor, saved)) return saved.cloneRange();
+  const range = document.createRange(); range.selectNodeContents(editor); range.collapse(false);
+  return range;
+}
+function setRichRange(editor, range) {
+  editor.focus({preventScroll:true});
+  const sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(range);
+  richEditorSelections.set(editor.id, range.cloneRange());
+}
+function anchorAt(node, editor) {
+  const el = node.nodeType === 1 ? node : node.parentElement;
+  const a = el?.closest('a');
+  return a && editor.contains(a) ? a : null;
+}
+function findSelectedAnchor(range, editor) {
+  const start = anchorAt(range.startContainer, editor);
+  if (start && (range.collapsed || start.contains(range.endContainer))) return start;
+  if (range.startContainer === range.endContainer && !range.collapsed && range.endOffset === range.startOffset + 1) {
+    const selected = range.startContainer.childNodes[range.startOffset];
+    if (selected?.nodeType === 1 && selected.tagName === 'A') return selected;
+  }
+  return null;
+}
+function openRichLink(editor, preferredRange = null) {
+  if (!editor || richLinkDraft) return;
+  const range = rangeInEditor(editor, preferredRange) ? preferredRange.cloneRange() : currentRichRange(editor);
+  const existing = findSelectedAnchor(range, editor);
+  richLinkDraft = {editor, range:range.cloneRange(), existing};
+  richLinkText.value = (existing?.textContent || range.toString() || '').trim();
+  richLinkUrl.value = existing?.getAttribute('href') || '';
+  richLinkError.textContent = '';
+  document.getElementById('rich-link-title').textContent = existing ? 'Editar vínculo' : 'Insertar vínculo';
+  document.getElementById('rich-link-save').textContent = existing ? 'Guardar vínculo' : 'Insertar vínculo';
+  document.getElementById('rich-link-remove').hidden = !existing;
+  richLinkModal.classList.add('open');
+  (richLinkText.value ? richLinkUrl : richLinkText).focus();
+}
+function closeRichLink(restore = true) {
+  const draft = richLinkDraft;
+  richLinkDraft = null;
+  richLinkModal.classList.remove('open');
+  if (restore && draft && rangeInEditor(draft.editor, draft.range)) setRichRange(draft.editor, draft.range);
+}
+function insertRichLink(editor) { openRichLink(editor); }
+function finishRichLink(editor, range) {
+  closeRichLink(false);
+  // The link is already inserted; preserve it even if focusing a sandboxed
+  // document cannot restore the visual selection.
+  try { setRichRange(editor, range); } catch (err) { console.warn('No se pudo restaurar el cursor', err); }
+  editor.dispatchEvent(new Event('input', {bubbles:true}));
+  if (editor.id === 't-desc-editor') {
+    clearTimeout(autosaveTimer);
+    try {
+      commitTaskModalFields(false);
+      if (storageUnavailable) toast(savedMessage('Vínculo insertado'));
+    } catch (err) {
+      console.error('No se pudo guardar el vínculo', err);
+      toast('Vínculo insertado, pero no se pudo guardar en el navegador. No cierres la tarea antes de volver a intentar.');
+    }
+  }
+}
+function saveRichLink() {
+  if (!richLinkDraft) return;
+  const {editor, existing} = richLinkDraft;
+  const label = richLinkText.value.trim(), href = safeLinkUrl(richLinkUrl.value);
+  if (!label) { richLinkError.textContent = 'Escribí el texto para mostrar.'; richLinkText.focus(); return; }
+  if (!href) { richLinkError.textContent = 'Ingresá una dirección válida, por ejemplo https://…'; richLinkUrl.focus(); return; }
+  let range = richLinkDraft.range.cloneRange();
+  if (!rangeInEditor(editor, range)) { richLinkError.textContent = 'La selección cambió. Cerrá y volvé a seleccionar el texto.'; return; }
+  const anchor = document.createElement('a');
+  anchor.href = href; anchor.target = '_blank'; anchor.rel = 'noopener noreferrer'; anchor.textContent = label;
+  if (existing && editor.contains(existing)) existing.replaceWith(anchor);
+  else {
+    // Para selecciones parciales dentro de otro vínculo, mantener el texto seleccionado
+    // sin generar etiquetas <a> anidadas. 
+    const startAnchor = anchorAt(range.startContainer, editor);
+    const endAnchor = anchorAt(range.endContainer, editor);
+    if (startAnchor || endAnchor) {
+      richLinkError.textContent = 'Seleccioná el vínculo completo para editarlo, o texto que no pertenezca a otro vínculo.';
+      return;
+    }
+    range.deleteContents(); range.insertNode(anchor);
+  }
+  range = document.createRange(); range.setStartAfter(anchor); range.collapse(true);
+  finishRichLink(editor, range);
+}
+document.getElementById('rich-link-save').addEventListener('click', e => {
+  e.preventDefault(); e.stopPropagation();
+  try { saveRichLink(); }
+  catch (err) { console.error('Error guardando vínculo', err); richLinkError.textContent = 'No se pudo insertar el vínculo. Volvé a seleccionar el texto e intentá otra vez.'; }
+});
+richLinkForm.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && e.target.tagName === 'INPUT') {
+    e.preventDefault(); document.getElementById('rich-link-save').click();
+  }
+});
+document.getElementById('rich-link-remove').onclick = () => {
+  if (!richLinkDraft) return;
+  const {editor, existing} = richLinkDraft;
+  if (!existing || !editor.contains(existing)) return;
+  const text = document.createTextNode(existing.textContent);
+  existing.replaceWith(text);
+  const range = document.createRange(); range.setStartAfter(text); range.collapse(true);
+  finishRichLink(editor, range);
+};
+document.getElementById('rich-link-close').onclick = () => closeRichLink();
+document.getElementById('rich-link-cancel').onclick = () => closeRichLink();
+richLinkModal.addEventListener('click', e => { if (e.target === richLinkModal) closeRichLink(); });
+document.addEventListener('selectionchange', () => {
+  if (richLinkDraft) return;
+  const sel = window.getSelection();
+  if (!sel?.rangeCount) return;
+  for (const id of ['t-desc-editor','t-new-comment']) {
+    const editor = document.getElementById(id);
+    if (editor && editor.contains(sel.anchorNode) && editor.contains(sel.focusNode)) captureRichRange(editor);
+  }
+});
+function insertSafePaste(editor, clipboard) {
+  const plain = clipboard?.getData('text/plain') || '';
+  const rich = clipboard?.getData('text/html') || '';
+  const safeRich = rich ? sanitizeRichHtml(rich) : '';
+  if (/<a\b/i.test(safeRich)) document.execCommand('insertHTML', false, safeRich);
+  else if (safeLinkUrl(plain) && !/\s/.test(plain.trim())) document.execCommand('insertHTML', false, linkMarkup(safeLinkUrl(plain), escapeHtml(plain.trim())));
+  else document.execCommand('insertText', false, plain);
+}
+function bindRichEditor(editor) {
+  ['mouseup','keyup','input'].forEach(type => editor.addEventListener(type, () => { if (!richLinkDraft) captureRichRange(editor); }));
+  editor.addEventListener('keydown', e => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); insertRichLink(editor); }
+  });
+  editor.addEventListener('click', e => {
+    const a = e.target.closest('a');
+    if (!a) return;
+    e.preventDefault();
+    const href = safeLinkUrl(a.getAttribute('href'));
+    if (href && (e.ctrlKey || e.metaKey)) window.open(href, '_blank', 'noopener,noreferrer');
+  });
+  editor.addEventListener('dragover', e => e.preventDefault());
+  editor.addEventListener('drop', e => e.preventDefault());
+}
+const descEditor = document.getElementById('t-desc-editor');
+bindRichEditor(descEditor);
+descEditor.addEventListener('input', () => {
+  document.getElementById('t-desc').value = richHtmlToPlain(sanitizeEditor(descEditor));
+  scheduleTaskAutosave();
+});
+descEditor.addEventListener('paste', e => { e.preventDefault(); insertSafePaste(descEditor, e.clipboardData); });
+document.querySelectorAll('[data-link-editor]').forEach(btn => {
+  let toolbarRange = null;
+  btn.addEventListener('pointerdown', e => {
+    if (e.button !== 0) return;
+    toolbarRange = currentRichRange(document.getElementById(btn.dataset.linkEditor));
+    if (e.pointerType === 'mouse') e.preventDefault();
+  });
+  btn.addEventListener('pointercancel', () => { toolbarRange = null; });
+  btn.addEventListener('click', e => {
+    e.preventDefault();
+    const range = e.detail > 0 ? toolbarRange : null;
+    toolbarRange = null;
+    openRichLink(document.getElementById(btn.dataset.linkEditor), range);
+  });
+});
 let editingCommentEntryId = null;
 function updateCommentEditingUI() {
   const button = document.getElementById('t-add-comment');
@@ -4994,6 +5400,7 @@ function cancelCommentEdit() {
   editingCommentEntryId = null;
   const input = document.getElementById('t-new-comment');
   if (input) input.innerHTML = '';
+  richEditorSelections.delete('t-new-comment');
   const dateInput = document.getElementById('t-comment-date');
   if (dateInput) dateInput.value = todayISO();
   updateCommentEditingUI();
@@ -5004,7 +5411,7 @@ function renderRichComments(task) {
   host.innerHTML = '';
   // Conservar las notas antiguas en el historial, aunque se haya quitado el campo anterior.
   const entries = [...(task.commentEntries || [])];
-  if ((task.meetingNote || '').trim()) entries.unshift({id:'__legacy_note__', date: task.createdDate || '', html: escapeHtml(task.meetingNote)});
+  if ((task.meetingNote || '').trim()) entries.unshift({id:'__legacy_note__', date: task.createdDate || '', html: plainToRichHtml(task.meetingNote)});
   entries.forEach(entry => {
     const wrap = document.createElement('div');
     wrap.className = 'rich-comment';
@@ -5021,7 +5428,8 @@ function renderRichComments(task) {
     edit.onclick = () => {
       editingCommentEntryId = entry.id;
       const input = document.getElementById('t-new-comment');
-      input.innerHTML = entry.html || '';
+      input.innerHTML = sanitizeRichHtml(entry.html || plainToRichHtml(entry.text), true);
+      richEditorSelections.delete(input.id);
       document.getElementById('t-comment-date').value = entry.date || todayISO();
       updateCommentEditingUI();
       input.focus();
@@ -5047,7 +5455,7 @@ function renderRichComments(task) {
     head.append(date, actions);
     const body = document.createElement('div');
     body.className = 'rich-comment-body';
-    body.innerHTML = entry.html || '';
+    body.innerHTML = sanitizeRichHtml(entry.html || plainToRichHtml(entry.text), true);
     body.querySelectorAll('img').forEach(img => img.addEventListener('click', () => openCommentImage(img.src)));
     wrap.append(head, body);
     host.appendChild(wrap);
@@ -5095,6 +5503,7 @@ function insertCommentImage(src) {
   input.dispatchEvent(new Event('input', {bubbles:true}));
 }
 async function handleCommentPaste(e) {
+  const pasteTaskId = editingTaskId;
   const items = [...(e.clipboardData?.items || [])];
   const imageItems = items.filter(x => x.type.startsWith('image/'));
   e.preventDefault();
@@ -5102,23 +5511,23 @@ async function handleCommentPaste(e) {
     for (const item of imageItems) {
       try {
         const src = await compressCommentImage(item.getAsFile());
+        if (editingTaskId !== pasteTaskId) return;
         if (src.length > 750000) { toast('Captura demasiado grande. Probá con una imagen más pequeña.'); continue; }
         insertCommentImage(src);
       } catch (err) { console.error(err); toast('No se pudo pegar la captura'); }
     }
   } else {
-    const plain = e.clipboardData?.getData('text/plain') || '';
-    document.execCommand('insertText', false, plain);
+    insertSafePaste(document.getElementById('t-new-comment'), e.clipboardData);
   }
 }
-function addDatedComment() {
+function addDatedComment(refocus = true) {
   if (!editingTaskId) return;
   const input = document.getElementById('t-new-comment');
   const dateInput = document.getElementById('t-comment-date');
   const task = currentBoard().tasks.find(t => t.id === editingTaskId);
   if (!input || !task) return;
   const html = escapeRichCommentHtml(input);
-  if (!html) { input.focus(); return; }
+  if (!html) { if (refocus) input.focus(); return false; }
   const date = dateInput?.value || todayISO();
   if (!Array.isArray(task.commentEntries)) task.commentEntries = [];
   const oldEntries = task.commentEntries.map(e => ({...e}));
@@ -5130,7 +5539,7 @@ function addDatedComment() {
     task.commentEntries.unshift({id: 'comment-' + Date.now(), date, html});
   } else if (editingCommentEntryId) {
     const entry = task.commentEntries.find(e => e.id === editingCommentEntryId);
-    if (!entry) { cancelCommentEdit(); return; }
+    if (!entry) { cancelCommentEdit(); return false; }
     entry.date = date;
     entry.html = html;
   } else {
@@ -5145,18 +5554,21 @@ function addDatedComment() {
     document.getElementById('t-meeting-note').value = oldLegacyNote;
     console.error(err);
     toast('No se pudo guardar: espacio de almacenamiento insuficiente. Usá menos capturas o más pequeñas.');
-    return;
+    return false;
   }
   cancelCommentEdit();
   renderRichComments(task);
-  input.focus();
+  if (storageUnavailable) toast(savedMessage('Comentario agregado'));
+  if (refocus) input.focus();
+  return true;
 }
 const addCommentBtn = document.getElementById('t-add-comment');
-if (addCommentBtn) addCommentBtn.addEventListener('click', addDatedComment);
+if (addCommentBtn) addCommentBtn.addEventListener('click', () => addDatedComment());
 const cancelCommentEditBtn = document.getElementById('t-cancel-comment-edit');
 if (cancelCommentEditBtn) cancelCommentEditBtn.addEventListener('click', cancelCommentEdit);
 const newCommentInput = document.getElementById('t-new-comment');
 if (newCommentInput) {
+  bindRichEditor(newCommentInput);
   newCommentInput.addEventListener('paste', handleCommentPaste);
   newCommentInput.addEventListener('keydown', e => {
     if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); addDatedComment(); }
@@ -5646,7 +6058,11 @@ function commitTaskModalFields(rerender = false) {
   if (!t) return;
   if (editingTaskId === pendingNewTaskId && isNewTaskDraftEmpty(t)) return;
   t.title = document.getElementById('t-title').value.trim() || '(sin título)';
-  t.desc = document.getElementById('t-desc').value.trim();
+  const descHtml = sanitizeEditor(document.getElementById('t-desc-editor'), false);
+  t.desc = richHtmlToPlain(descHtml);
+  document.getElementById('t-desc').value = t.desc;
+  if (descHtml && /<a\b/i.test(descHtml)) { t.descHtml = descHtml; t.descHtmlPlain = t.desc; }
+  else { delete t.descHtml; delete t.descHtmlPlain; }
   t.date = document.getElementById('t-date').value;
   updateTaskDateCounters();
   t.priority = document.getElementById('t-priority').value || 'medium';
@@ -5669,7 +6085,7 @@ function commitTaskModalFields(rerender = false) {
   saveState();
   const note = document.getElementById('autosave-note');
   if (note) {
-    note.textContent = 'Guardado automáticamente';
+    note.textContent = storageUnavailable ? 'Cambios temporales en esta vista' : 'Guardado automáticamente';
     clearTimeout(commitTaskModalFields._tm);
     commitTaskModalFields._tm = setTimeout(() => note.textContent = 'Los cambios se guardan automáticamente', 1200);
   }
@@ -5753,7 +6169,8 @@ function cloneTaskForBoard(task, targetColId) {
     colId: targetColId,
     deps: [],
     subtasks: (task.subtasks || []).map(s => ({...s})),
-    tags: (task.tags || []).map(g => ({...g}))
+    tags: (task.tags || []).map(g => ({...g})),
+    commentEntries: (task.commentEntries || []).map(c => ({...c}))
   };
 }
 
@@ -5972,7 +6389,7 @@ document.getElementById('bp-duplicate').onclick = () => {
   const newCols = b.columns.map(c => {
     const newId = id();
     colIdMap[c.id] = newId;
-    return { id: newId, name: c.name };
+    return { ...c, id: newId, projectSummary: { ...(c.projectSummary || {}) } };
   });
   const taskIdMap = {};
   b.tasks.forEach(t => { taskIdMap[t.id] = id(); });
@@ -5983,10 +6400,11 @@ document.getElementById('bp-duplicate').onclick = () => {
     subtasks: (t.subtasks || []).map(s => ({...s})),
     tags: (t.tags || []).map(g => ({...g})),
     deps: (t.deps || []).map(d => taskIdMap[d]).filter(Boolean),
-    meetingNote: ''
+    meetingNote: '',
+    commentEntries: (t.commentEntries || []).map(c => ({...c}))
   }));
   const newId = 'b_' + id();
-  state.boards.push({ id: newId, name: name.trim(), members: [...(b.members || [])], hiddenCompletedByCol: {}, columns: newCols, tasks: newTasks });
+  state.boards.push({ id: newId, name: name.trim(), members: [...(b.members || [])], regions: (b.regions || []).map(r => ({...r})), hiddenCompletedByCol: {}, columns: newCols, tasks: newTasks });
   state.currentBoardId = newId;
   saveState();
   closeBoardPicker();
@@ -6027,6 +6445,7 @@ function exportBoardJSON() {
     type: 'global_sourcing_board',
     name: b.name,
     members: b.members || [],
+    regions: b.regions || [],
     columns: b.columns,
     tasks: b.tasks
   };
@@ -6062,7 +6481,7 @@ document.getElementById('btn-import').onclick = () => {
         let boardData;
         // Accept three formats: new board, full state, legacy state
         if (data.type === 'global_sourcing_board' && data.columns && data.tasks) {
-          boardData = { name: data.name || 'Importado', members: data.members || [], columns: data.columns, tasks: data.tasks };
+          boardData = { name: data.name || 'Importado', members: data.members || [], regions: data.regions || [], columns: data.columns, tasks: data.tasks };
         } else if (data.boards && Array.isArray(data.boards)) {
           // Full state — import all boards
           if (!confirm(`Importar ${data.boards.length} gestor(es) del archivo? Se agregarán a los existentes.`)) return;
@@ -6561,7 +6980,7 @@ function buildMinuteHTML() {
           h += `<li style="margin:3px 0 5px;color:#000">${esc(t.title || 'Sin título')}`;
           if (deadline) h += ` — ${esc(deadline)}`;
           if (depInfo) h += ` — ${esc(depInfo)}`;
-          if ((t.desc || '').trim()) h += `<div style="margin-top:2px;color:#000">${esc((t.desc || '').trim())}</div>`;
+          if ((t.desc || '').trim()) h += `<div style="margin-top:2px;color:#000">${getDescriptionHtml(t)}</div>`;
           h += `</li>`;
         });
         h += `</ul>`;
@@ -6600,7 +7019,6 @@ function buildMinuteHTML() {
   return h;
 }
 
-const TEAM_HTML_TEMPLATE = "<!DOCTYPE html>\n<html lang=\"es\">\n<head>\n<meta charset=\"UTF-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n<title>Seguimiento \u00b7 __BOARD_TITLE__</title>\n<style>\n:root{--bg:#f7f7f8;--paper:#fff;--line:#e6e6e6;--ink:#111;--muted:#333;--purple:#5b5fc7;--red:#a4262c;--orange:#ca5010;--yellow:#986f00;--green:#107c10;--shadow:0 8px 26px rgba(0,0,0,.08)}\n*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:\"Segoe UI\",system-ui,-apple-system,BlinkMacSystemFont,Arial,sans-serif;font-size:14px;line-height:1.4}button,input,select{font:inherit}header{position:sticky;top:0;z-index:10;background:var(--paper);border-bottom:1px solid var(--line);padding:14px 22px;display:flex;gap:18px;align-items:center;justify-content:space-between}h1{margin:0;font-size:19px}.sub{font-size:12px;color:#333;margin-top:2px}.tabs{display:flex;gap:8px}.tab,.btn{border:1px solid var(--line);background:var(--paper);border-radius:999px;padding:8px 14px;cursor:pointer;font-weight:600}.tab.active{background:var(--purple);border-color:var(--purple);color:#fff}.wrap{padding:16px 22px}.filters{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:14px;align-items:center}.filters input,.filters select{height:36px;border:1px solid var(--line);background:#fff;border-radius:999px;padding:0 12px;color:#111}.filters input{width:280px}.kpis{display:grid;grid-template-columns:repeat(7,minmax(120px,1fr));gap:10px;margin-bottom:16px}.kpi{background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px 14px;box-shadow:0 1px 1px rgba(0,0,0,.02)}.kpi b{display:block;font-size:25px;margin-bottom:4px}.kpi.red b{color:var(--red)}.kpi.orange b{color:var(--orange)}.kpi.green b{color:var(--green)}.board{display:flex;gap:12px;align-items:flex-start;overflow:auto;padding-bottom:18px}.col{width:260px;min-width:260px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px}.colh{font-weight:800;margin-bottom:8px;display:flex;gap:6px;align-items:center}.bu{font-size:10px;color:#fff;border-radius:4px;padding:1px 6px;font-weight:800;letter-spacing:.04em}.count{margin-left:auto;background:#f0f0f0;border-radius:999px;padding:1px 8px;font-size:12px}.card{border:1px solid var(--line);border-radius:8px;padding:9px;margin:7px 0;background:#fff;cursor:pointer}.card:hover{box-shadow:var(--shadow)}.card.done{opacity:.65}.title{font-weight:700;margin-bottom:4px}.meta{font-size:12px;color:#222;display:flex;gap:6px;flex-wrap:wrap}.pill{font-size:11px;border-radius:4px;padding:1px 6px;font-weight:700}.overdue{background:#fde7e9;color:#a4262c}.soon{background:#fff4ce;color:#986f00}.ok{background:#e6f4ea;color:#107c10}.nodate{background:#eee;color:#111}.blocked{background:#fce4d6;color:#9a3412}.tag{display:inline-block;font-size:10px;text-transform:uppercase;border-radius:4px;padding:1px 6px;margin:0 4px 4px 0;background:#eee;font-weight:700}.gantt{overflow:auto;background:#fff;border:1px solid var(--line);border-radius:10px}.ghead,.grow{display:grid;grid-template-columns:260px repeat(var(--days),64px);min-width:max-content}.ghead{position:sticky;top:0;background:#fff;z-index:2;border-bottom:1px solid var(--line)}.ghead div,.gcell,.gname{border-right:1px solid var(--line);padding:8px}.gname{font-weight:700;border-bottom:1px solid var(--line);background:#fff}.gcell{min-height:42px;border-bottom:1px solid #f0f0f0}.bar{display:block;border-radius:999px;color:#fff;font-size:11px;padding:4px 7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center;font-weight:700;cursor:pointer}.bar.ok{background:#107c10}.bar.soon{background:#ca8a04}.bar.overdue{background:#a4262c}.bar.done{background:#666}.analysis-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:14px}.panel{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px}.panel h2{font-size:16px;margin:0 0 10px}.group{margin:12px 0}.group h3{font-size:14px;margin:0 0 6px;color:#5e1622}.line{margin:6px 0;padding-left:12px}.empty{color:#333;font-style:italic}.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:50;align-items:center;justify-content:center;padding:20px}.modal.open{display:flex}.modal-card{background:#fff;border-radius:12px;max-width:780px;width:100%;max-height:88vh;overflow:auto;box-shadow:var(--shadow);padding:20px}.modal-card h2{margin:0 0 8px}.close{float:right;border:none;background:none;font-size:22px;cursor:pointer}.detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.detail-box{border-top:1px solid var(--line);padding-top:10px;margin-top:10px;white-space:pre-wrap}@media(max-width:900px){.kpis{grid-template-columns:repeat(2,1fr)}.analysis-grid{grid-template-columns:1fr}.detail-grid{grid-template-columns:1fr}}\n</style>\n</head>\n<body>\n<header><div><h1>Seguimiento \u00b7 __BOARD_TITLE__</h1><div class=\"sub\">Corte: __CUT_DATE__ \u00b7 archivo filtrable para equipo</div></div><div class=\"tabs\"><button class=\"tab active\" data-view=\"panel\">Panel</button><button class=\"tab\" data-view=\"gantt\">Gantt</button><button class=\"tab\" data-view=\"analysis\">An\u00e1lisis</button></div></header>\n<div class=\"wrap\">\n  <div class=\"filters\">\n    <input id=\"q\" placeholder=\"Buscar tarea, descripci\u00f3n, responsable...\">\n    <select id=\"fAssignee\"><option value=\"\">Responsable: todos</option></select>\n    <select id=\"fBU\"><option value=\"\">BU: todas</option></select>\n    <select id=\"fDep\"><option value=\"\">Dep\u00f3sito: todos</option></select>\n    <select id=\"fStatus\"><option value=\"\">Estado: todos</option><option value=\"todo\">Pendiente</option><option value=\"progress\">En curso</option><option value=\"blocked\">Bloqueado</option><option value=\"done\">Hecho</option><option value=\"__overdue__\">Vencidas</option><option value=\"__soon__\">Pr\u00f3ximas a vencer</option><option value=\"__blocking__\">Bloqueantes</option></select>\n    <button class=\"btn\" id=\"clear\">Limpiar</button>\n  </div>\n  <div id=\"app\"></div>\n</div>\n<div class=\"modal\" id=\"modal\"><div class=\"modal-card\"><button class=\"close\" id=\"modalClose\">\u00d7</button><div id=\"modalBody\"></div></div></div>\n<script>window.__TEAM_DATA__=__TEAM_DATA_JSON__;__CLOSE_SCRIPT__\n<script>\nconst DATA=window.__TEAM_DATA__;const board=DATA.board;let view='panel';\nconst $=s=>document.querySelector(s);const app=$('#app');\nconst statusMap={todo:'Pendiente',progress:'En curso',blocked:'Bloqueado',done:'Hecho'};\nfunction esc(s){return String(s||'').replace(/[&<>\"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',\"'\":'&#39;'}[c]));}\nfunction today(){const d=new Date();d.setHours(0,0,0,0);return d}\nfunction diffDays(iso){if(!iso)return null;const d=new Date(iso+'T00:00:00');return Math.round((d-today())/86400000)}\nfunction fmt(iso){if(!iso)return '';const [y,m,d]=iso.split('-');return d+'/'+m}\nfunction colOf(t){return board.columns.find(c=>c.id===t.colId)||{name:'Sin dep\u00f3sito'}}\nfunction buOfCol(c){return (board.regions||[]).find(r=>r.name===(c&&c.region))||null}\nfunction buOfTask(t){return buOfCol(colOf(t))}\nfunction blockingTasks(t){return (t.deps||[]).map(id=>board.tasks.find(x=>x.id===id)).filter(Boolean)}\nfunction blockedByTask(t){return board.tasks.filter(x=>(x.deps||[]).includes(t.id))}\nfunction isOverdue(t){const d=diffDays(t.date);return t.status!=='done'&&d!==null&&d<0}function isSoon(t){const d=diffDays(t.date);return t.status!=='done'&&d!==null&&d>=0&&d<=7}function isBlocking(t){return t.status!=='done'&&blockedByTask(t).some(x=>x.status!=='done')}\nfunction dueClass(t){if(t.status==='done')return 'done';if(!t.date)return 'nodate';if(isOverdue(t))return 'overdue';if(isSoon(t))return 'soon';return 'ok'}\nfunction dueRelativeText(t){const d=diffDays(t.date);if(d===null)return 'sin fecha';if(t.status==='done')return 'hecha';if(d<0)return 'vencida hace '+Math.abs(d)+' d';if(d===0)return 'vence hoy';return 'vence en '+d+' d'}\nfunction dateTextShort(t){return dueRelativeText(t)}\nfunction dateTextFull(t){const d=diffDays(t.date);if(d===null)return 'Fecha vencimiento: sin fecha';const f=fmt(t.date);return 'Fecha vencimiento: '+f+' - '+dueRelativeText(t)}\nfunction matchesStatus(t,v){if(!v)return true;if(v==='__overdue__')return isOverdue(t);if(v==='__due_soon__'||v==='__soon__')return isSoon(t);if(v==='__blocking__')return isBlocking(t);return t.status===v}\nfunction filtered(){const q=$('#q').value.toLowerCase().trim(),a=$('#fAssignee').value,bu=$('#fBU').value,dep=$('#fDep').value,st=$('#fStatus').value;return board.tasks.filter(t=>{const c=colOf(t),r=buOfCol(c);const text=[t.title,t.desc,assigneeLabel(t),t.meetingNote,c.name,(r&&r.name),...(t.tags||[]).map(x=>x.label)].join(' ').toLowerCase();return(!q||text.includes(q))&&(!a||assigneeValues(t).includes(a))&&(!bu||((r&&r.name)||'__none__')===bu)&&(!dep||t.colId===dep)&&matchesStatus(t,st)})}\nfunction sortTasks(arr){return [...arr].sort((a,b)=>{const da=diffDays(a.date),db=diffDays(b.date);const va=da===null?99999:da,vb=db===null?99999:db;if(va!==vb)return va-vb;return (a.title||'').localeCompare(b.title||'','es')})}\nfunction fillFilters(){const ass=[...new Set(board.tasks.flatMap(assigneeValues))].sort((a,b)=>a.localeCompare(b,'es'));if(board.tasks.some(t=>assignees(t).length===0))ass.unshift('__none__');ass.forEach(x=>$('#fAssignee').insertAdjacentHTML('beforeend','<option value=\"'+esc(x)+'\">'+(x==='__none__'?'Sin responsable':esc(x))+'</option>'));(board.regions||[]).forEach(r=>$('#fBU').insertAdjacentHTML('beforeend','<option value=\"'+esc(r.name)+'\">'+esc(r.name)+'</option>'));board.columns.forEach(c=>$('#fDep').insertAdjacentHTML('beforeend','<option value=\"'+esc(c.id)+'\">'+esc(c.name)+'</option>'));}\nfunction kpis(tasks){const active=tasks.filter(t=>t.status!=='done'),done=tasks.filter(t=>t.status==='done');return '<div class=\"kpis\"><div class=\"kpi\"><b>'+active.length+'</b>activas</div><div class=\"kpi red\"><b>'+active.filter(isOverdue).length+'</b>vencidas</div><div class=\"kpi orange\"><b>'+active.filter(isSoon).length+'</b>vencen \u2264 7 d\u00edas</div><div class=\"kpi red\"><b>'+active.filter(t=>t.status==='blocked').length+'</b>bloqueadas</div><div class=\"kpi\"><b>'+active.filter(t=>assignees(t).length===0).length+'</b>sin responsable</div><div class=\"kpi\"><b>'+active.filter(t=>!t.date).length+'</b>sin fecha</div><div class=\"kpi green\"><b>'+(board.tasks.length?Math.round(done.length/board.tasks.length*100):0)+'%</b>avance</div></div>'}\nfunction card(t){return '<div class=\"card '+(t.status==='done'?'done':'')+'\" onclick=\"openTask(\\''+t.id+'\\')\"><div>'+(t.tags||[]).map(g=>'<span class=\"tag\">'+esc(g.label)+'</span>').join('')+'</div><div class=\"title\">'+esc(t.title||'Sin t\u00edtulo')+'</div><div class=\"meta\"><span>'+esc(assigneeLabel(t))+'</span><span class=\"pill '+dueClass(t)+'\">'+esc(dateTextShort(t))+'</span>'+(t.status==='blocked'?'<span class=\"pill blocked\">Bloqueada</span>':'')+(isBlocking(t)?'<span class=\"pill blocked\">Bloqueante</span>':'')+'</div>'+(t.desc?'<div style=\"margin-top:5px\">'+esc(t.desc)+'</div>':'')+'</div>'}\nfunction renderPanel(){const tasks=filtered();let h=kpis(tasks)+'<div class=\"board\">';board.columns.forEach(c=>{const r=buOfCol(c);const ts=sortTasks(tasks.filter(t=>t.colId===c.id));if(!ts.length)return;h+='<section class=\"col\"><div class=\"colh\">'+esc(c.name)+' '+(r?'<span class=\"bu\" style=\"background:'+esc(r.color)+'\">'+esc(r.name)+'</span>':'')+'<span class=\"count\">'+ts.length+'</span></div>'+ts.map(card).join('')+'</section>'});h+='</div>';app.innerHTML=h;}\nfunction renderGantt(){const tasks=sortTasks(filtered().filter(t=>t.date));let min=today(),max=today();tasks.forEach(t=>{const d=new Date(t.date+'T00:00:00');if(d<min)min=d;if(d>max)max=d});min.setDate(min.getDate()-3);max.setDate(max.getDate()+7);const days=[];for(let d=new Date(min);d<=max;d.setDate(d.getDate()+1))days.push(new Date(d));let h=kpis(filtered())+'<div class=\"gantt\"><div class=\"ghead\" style=\"--days:'+days.length+'\"><div>Tarea</div>'+days.map(d=>'<div>'+String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+'</div>').join('')+'</div>';tasks.forEach(t=>{const idx=days.findIndex(d=>d.toDateString()===new Date(t.date+'T00:00:00').toDateString());h+='<div class=\"grow\" style=\"--days:'+days.length+'\"><div class=\"gname\">'+esc(t.title||'Sin t\u00edtulo')+'<div class=\"meta\">'+esc(colOf(t).name)+' \u00b7 '+esc(assigneeLabel(t))+'</div></div>'+days.map((d,i)=>'<div class=\"gcell\">'+(i===idx?'<span class=\"bar '+dueClass(t)+'\" onclick=\"openTask(\\''+t.id+'\\')\">'+esc(assigneeLabel(t))+'</span>':'')+'</div>').join('')+'</div>'});h+='</div>';app.innerHTML=h;}\nfunction renderAnalysis(){\n  const tasks=filtered(), active=tasks.filter(t=>t.status!=='done');\n  let h=kpis(tasks)+'<div class=\"analysis-grid\"><div class=\"panel\"><h2>Foco para reuni\u00f3n</h2>';\n  const focus=sortTasks(active.filter(t=>isOverdue(t)||isSoon(t)||t.status==='blocked'||isBlocking(t)));\n  const byBU=new Map();\n  focus.forEach(t=>{\n    const r=buOfTask(t), bu=(r&&r.name)||'Sin BU', dep=colOf(t).name;\n    if(!byBU.has(bu)) byBU.set(bu,new Map());\n    if(!byBU.get(bu).has(dep)) byBU.get(bu).set(dep,[]);\n    byBU.get(bu).get(dep).push(t);\n  });\n  if(!focus.length) h+='<p class=\"empty\">Sin focos cr\u00edticos con los filtros actuales.</p>';\n  for(const [bu,deps] of byBU.entries()){\n    h+='<div class=\"group\"><h3>'+esc(bu)+'</h3>';\n    for(const [dep,ts] of deps.entries()){\n      h+='<b>'+esc(dep)+'</b>';\n      ts.forEach(t=>{\n        h+='<div class=\"line\">\u2022 <a href=\"#\" onclick=\"openTask(\\''+t.id+'\\');return false\">'+esc(t.title||'Sin t\u00edtulo')+'</a> \u2014 '+esc(assigneeLabel(t))+' \u2014 '+esc(dateTextShort(t));\n        if(isBlocking(t)) h+=' <small>(bloquea: '+esc(blockedByTask(t).map(x=>x.title).join(', '))+')</small>';\n        if(blockingTasks(t).length) h+=' <small>(depende de: '+esc(blockingTasks(t).map(x=>x.title).join(', '))+')</small>';\n        h+='</div>';\n      });\n    }\n    h+='</div>';\n  }\n  h+='</div><div class=\"panel\"><h2>Dependencias a destrabar</h2>';\n  const blockers=sortTasks(active.filter(isBlocking));\n  if(!blockers.length) h+='<p class=\"empty\">Sin tareas bloqueantes.</p>';\n  blockers.forEach(t=>{\n    h+='<div class=\"line\">\u2022 <a href=\"#\" onclick=\"openTask(\\''+t.id+'\\');return false\"><b>'+esc(t.title||'Sin t\u00edtulo')+'</b></a> \u2014 '+esc(assigneeLabel(t))+' \u2014 bloquea: '+esc(blockedByTask(t).map(x=>x.title).join(', '))+'</div>';\n  });\n  h+='</div></div>';\n  app.innerHTML=h;\n}\nfunction render(){document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.view===view));if(view==='panel')renderPanel();if(view==='gantt')renderGantt();if(view==='analysis')renderAnalysis()}\nfunction openTask(id){const t=board.tasks.find(x=>x.id===id);if(!t)return;const r=buOfTask(t);const subs=(t.subtasks||[]).filter(s=>(s.text||'').trim());const subsHtml=subs.length?'<div class=\"detail-box\"><b>Subtareas</b><ul style=\"margin:8px 0 0 18px;padding:0\">'+subs.map(s=>'<li style=\"margin:4px 0;'+(s.done?'text-decoration:line-through;color:#555':'')+'\">'+(s.done?'✅ ':'☐ ')+esc(s.text)+'</li>').join('')+'</ul></div>':'';$('#modalBody').innerHTML='<h2>'+esc(t.title||'Sin t\u00edtulo')+'</h2><div class=\"detail-grid\"><div><b>Dep\u00f3sito:</b> '+esc(colOf(t).name)+'<br><b>BU:</b> '+esc(r?r.name:'Sin BU')+'<br><b>Responsable:</b> '+esc(assigneeLabel(t))+'<br><b>Estado:</b> '+esc(statusMap[t.status]||t.status)+'<br><b>Vencimiento:</b> '+esc(dateTextFull(t))+'</div><div><b>Prioridad:</b> '+esc(t.priority||'media')+'<br><b>Depende de:</b> '+esc(blockingTasks(t).map(x=>x.title).join(', ')||'Ninguna')+'<br><b>Bloquea a:</b> '+esc(blockedByTask(t).map(x=>x.title).join(', ')||'Ninguna')+'</div></div>'+(t.desc?'<div class=\"detail-box\"><b>Descripci\u00f3n</b><br>'+esc(t.desc)+'</div>':'')+(t.meetingNote?'<div class=\"detail-box\"><b>Comentarios</b><br>'+esc(t.meetingNote)+'</div>':'')+subsHtml;$('#modal').classList.add('open')}\n$('#modalClose').onclick=()=>$('#modal').classList.remove('open');$('#modal').onclick=e=>{if(e.target.id==='modal')$('#modal').classList.remove('open')};document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#modal').classList.remove('open')});\ndocument.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{view=b.dataset.view;render()});['q','fAssignee','fBU','fDep','fStatus'].forEach(id=>$('#'+id).addEventListener('input',render));$('#clear').onclick=()=>{['q','fAssignee','fBU','fDep','fStatus'].forEach(id=>$('#'+id).value='');render()};fillFilters();render();\n__CLOSE_SCRIPT__\n</body></html>";
 function exportTeamHTML() {
   if (editingTaskId) commitTaskModalFields(false);
   const sourceBoard = currentBoard();
@@ -6642,7 +7060,7 @@ function exportTeamHTML() {
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,"Segoe UI",system-ui,-apple-system,BlinkMacSystemFont,Arial,sans-serif;font-size:14px;line-height:1.42}button,input,select{font:inherit}a{color:var(--wine);font-weight:750;text-decoration:none}a:hover{text-decoration:underline}header{position:sticky;top:0;z-index:10;background:var(--paper);border-bottom:1px solid var(--line);padding:14px 22px;display:flex;gap:18px;align-items:center;justify-content:space-between;box-shadow:0 1px 0 rgba(0,0,0,.03)}h1{margin:0;font-size:19px}.sub{font-size:12px;color:var(--muted);margin-top:2px}.tabs{display:flex;gap:8px}.tab,.btn{border:1px solid var(--line);background:var(--paper);border-radius:999px;padding:8px 14px;cursor:pointer;font-weight:750}.tab.active{background:var(--wine);border-color:var(--wine);color:#fff}.wrap{padding:16px 22px}.filters{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:14px;align-items:center}.filters input,.filters select{height:36px;border:1px solid var(--line);background:#fff;border-radius:999px;padding:0 12px;color:#111}.filters input{width:300px}.kpis{display:grid;grid-template-columns:repeat(7,minmax(118px,1fr));gap:10px;margin-bottom:16px}.kpi{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px;box-shadow:0 1px 1px rgba(0,0,0,.02)}.kpi b{display:block;font-size:25px;margin-bottom:4px}.kpi.red b{color:var(--red)}.kpi.orange b{color:var(--orange)}.kpi.green b{color:var(--green)}.board{display:flex;gap:12px;align-items:flex-start;overflow:auto;padding-bottom:18px}.col{width:270px;min-width:270px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px}.colh{font-weight:850;margin-bottom:8px;display:flex;gap:6px;align-items:center}.bu{font-size:10px;color:#fff;border-radius:999px;padding:1px 7px;font-weight:850;letter-spacing:.04em}.count{margin-left:auto;background:#f0ece5;border-radius:999px;padding:1px 8px;font-size:12px}.card{border:1px solid var(--line);border-radius:9px;padding:9px;margin:7px 0;background:#fff;cursor:pointer}.card:hover{box-shadow:var(--shadow)}.title{font-weight:750;margin-bottom:4px}.meta{font-size:12px;color:#222;display:flex;gap:6px;flex-wrap:wrap}.pill{font-size:11px;border-radius:4px;padding:1px 6px;font-weight:800}.overdue{background:#fde7e9;color:#a4262c}.soon{background:#fff4ce;color:#986f00}.ok{background:#e6f4ea;color:#107c10}.nodate{background:#eee;color:#111}.blocked{background:#fce4d6;color:#9a3412}.tag{display:inline-block;font-size:10px;text-transform:uppercase;border-radius:4px;padding:1px 6px;margin:0 4px 4px 0;background:#eee;font-weight:800}.gantt{overflow:auto;background:#fff;border:1px solid var(--line);border-radius:12px}.ghead,.grow{display:grid;grid-template-columns:280px repeat(var(--days),64px);min-width:max-content}.ghead{position:sticky;top:0;background:#fff;z-index:2;border-bottom:1px solid var(--line)}.ghead div,.gcell,.gname{border-right:1px solid var(--line);padding:8px}.gname{font-weight:750;border-bottom:1px solid var(--line);background:#fff}.gcell{min-height:42px;border-bottom:1px solid #f2eee8}.bar{display:block;border-radius:999px;color:#fff;font-size:11px;padding:4px 7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center;font-weight:800;cursor:pointer}.bar.ok{background:#107c10}.bar.soon{background:#ca8a04}.bar.overdue{background:#a4262c}.bar.nodate{background:#777}.bar.done{background:#666}.analysis-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:14px}.panel{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px}.panel h2{font-size:16px;margin:0 0 10px}.group{margin:12px 0}.group h3{font-size:14px;margin:0 0 6px;color:var(--wine)}.line{margin:6px 0;padding-left:12px}.empty{color:#333;font-style:italic}.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:50;align-items:center;justify-content:center;padding:20px}.modal.open{display:flex}.modal-card{background:#fff;border-radius:12px;max-width:820px;width:100%;max-height:88vh;overflow:auto;box-shadow:var(--shadow);padding:20px}.modal-card h2{margin:0 0 8px}.close{float:right;border:none;background:none;font-size:22px;cursor:pointer}.detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.detail-box{border-top:1px solid var(--line);padding-top:10px;margin-top:10px;white-space:pre-wrap}@media(max-width:900px){.kpis{grid-template-columns:repeat(2,1fr)}.analysis-grid{grid-template-columns:1fr}.detail-grid{grid-template-columns:1fr}.filters input{width:100%}}\n</style>
 </head>
 <body>
-<header><div><h1>Seguimiento · ${boardTitle}</h1><div class="sub">Corte: ${cutDate} · archivo filtrable para equipo</div></div><div class="tabs"><button class="tab active" data-view="panel">Panel</button><button class="tab" data-view="gantt">Gantt</button><button class="tab" data-view="analysis">Análisis</button></div></header>
+<header><div><h1>Seguimiento · ${boardTitle}</h1><div class="sub">Corte: ${cutDate} · archivo filtrable para equipo</div></div><div class="tabs"><button class="tab active" data-view="panel">Panel</button><button class="tab" data-view="analysis">Análisis</button></div></header>
 <div class="wrap">
   <div class="filters">
     <input id="q" placeholder="Buscar tarea, descripción, responsable...">
@@ -6694,9 +7112,8 @@ function fillFilters(){var fA=document.getElementById('fAssignee'), fBU=document
 function kpis(tasks){var active=tasks.filter(function(t){return t.status!=='done';});var done=tasks.filter(function(t){return t.status==='done';});var pct=board.tasks.length?Math.round(done.length/board.tasks.length*100):0;return '<div class="kpis"><div class="kpi"><b>'+active.length+'</b>activas</div><div class="kpi red"><b>'+active.filter(isOverdue).length+'</b>vencidas</div><div class="kpi orange"><b>'+active.filter(isSoon).length+'</b>vencen ≤ 7 días</div><div class="kpi red"><b>'+active.filter(function(t){return t.status==='blocked';}).length+'</b>bloqueadas</div><div class="kpi"><b>'+active.filter(function(t){return assignees(t).length===0;}).length+'</b>sin responsable</div><div class="kpi"><b>'+active.filter(function(t){return !t.date;}).length+'</b>sin fecha</div><div class="kpi green"><b>'+pct+'%</b>avance</div></div>';}
 function card(t){var tags=(t.tags||[]).map(function(g){return '<span class="tag">'+esc(g.label)+'</span>';}).join('');var flags=(t.status==='blocked'?'<span class="pill blocked">Bloqueada</span>':'')+(isBlocking(t)?'<span class="pill blocked">Bloqueante</span>':'');return '<div class="card" data-task="'+esc(t.id)+'"><div>'+tags+'</div><div class="title">'+esc(t.title||'Sin título')+'</div><div class="meta"><span>'+esc(assigneeLabel(t))+'</span><span class="pill '+dueClass(t)+'">'+esc(dueRelativeText(t))+'</span>'+flags+'</div>'+(t.desc?'<div style="margin-top:5px">'+esc(t.desc)+'</div>':'')+'</div>';}
 function renderPanel(){var tasks=filtered();var h=kpis(tasks)+'<div class="board">';board.columns.forEach(function(c){var r=buOfCol(c);var ts=sortTasks(tasks.filter(function(t){return t.colId===c.id;}));if(!ts.length)return;h+='<section class="col"><div class="colh">'+esc(c.name)+' '+(r?'<span class="bu" style="background:'+esc(r.color||'#7a2533')+'">'+esc(r.name)+'</span>':'')+'<span class="count">'+ts.length+'</span></div>'+ts.map(card).join('')+'</section>';});h+='</div>';app.innerHTML=h;bindCards();}
-function renderGantt(){var tasks=sortTasks(filtered().filter(function(t){return t.date;}));var min=today(), max=today();tasks.forEach(function(t){var d=new Date(t.date+'T00:00:00');if(d>max)max=d;});min.setDate(1);max.setDate(max.getDate()+7);var days=[];for(var d=new Date(min);d<=max;d.setDate(d.getDate()+1))days.push(new Date(d));var h=kpis(filtered())+'<div class="gantt"><div class="ghead" style="--days:'+days.length+'"><div>Tarea</div>'+days.map(function(d){return '<div>'+String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+'</div>';}).join('')+'</div>';tasks.forEach(function(t){var idx=days.findIndex(function(d){return d.toDateString()===new Date(t.date+'T00:00:00').toDateString();});h+='<div class="grow" style="--days:'+days.length+'"><div class="gname">'+esc(t.title||'Sin título')+'<div class="meta">'+esc(colOf(t).name)+' · '+esc(assigneeLabel(t))+'</div></div>'+days.map(function(d,i){return '<div class="gcell">'+(i===idx?'<span class="bar '+dueClass(t)+'" data-task="'+esc(t.id)+'">'+esc(assigneeLabel(t))+'</span>':'')+'</div>';}).join('')+'</div>';});h+='</div>';app.innerHTML=h;bindCards();}
 function renderAnalysis(){var tasks=filtered(),active=tasks.filter(function(t){return t.status!=='done';});var h=kpis(tasks)+'<div class="analysis-grid"><div class="panel"><h2>Foco para reunión</h2>';var focus=sortTasks(active.filter(function(t){return isOverdue(t)||isSoon(t)||isNoDate(t)||t.status==='blocked'||isBlocking(t);}));if(!focus.length)h+='<p class="empty">Sin focos críticos con los filtros actuales.</p>';var byBU=new Map();focus.forEach(function(t){var r=buOfTask(t),bu=(r&&r.name)||'Sin BU',dep=colOf(t).name;if(!byBU.has(bu))byBU.set(bu,new Map());if(!byBU.get(bu).has(dep))byBU.get(bu).set(dep,[]);byBU.get(bu).get(dep).push(t);});byBU.forEach(function(deps,bu){h+='<div class="group"><h3>'+esc(bu)+'</h3>';deps.forEach(function(ts,dep){h+='<b>'+esc(dep)+'</b>';ts.forEach(function(t){h+='<div class="line">• <a href="#" data-task="'+esc(t.id)+'">'+esc(t.title||'Sin título')+'</a> — '+esc(assigneeLabel(t))+' — '+esc(dueRelativeText(t))+'</div>';});});h+='</div>';});h+='</div><div class="panel"><h2>Dependencias a destrabar</h2>';var blockers=sortTasks(active.filter(isBlocking));if(!blockers.length)h+='<p class="empty">Sin tareas bloqueantes.</p>';blockers.forEach(function(t){h+='<div class="line">• <a href="#" data-task="'+esc(t.id)+'"><b>'+esc(t.title||'Sin título')+'</b></a> — '+esc(assigneeLabel(t))+' — bloquea: '+esc(blockedByTask(t).map(function(x){return x.title;}).join(', '))+'</div>';});h+='</div></div>';app.innerHTML=h;bindCards();}
-function render(){document.querySelectorAll('.tab').forEach(function(b){b.classList.toggle('active',b.dataset.view===view);});if(view==='panel')renderPanel();if(view==='gantt')renderGantt();if(view==='analysis')renderAnalysis();}
+function render(){document.querySelectorAll('.tab').forEach(function(b){b.classList.toggle('active',b.dataset.view===view);});if(view==='panel')renderPanel();if(view==='analysis')renderAnalysis();}
 function openTask(id){var t=board.tasks.find(function(x){return x.id===id;});if(!t)return;var r=buOfTask(t);var subs=(t.subtasks||[]).filter(function(s){return String(s.text||'').trim();});var subsHtml=subs.length?'<div class="detail-box"><b>Subtareas</b><ul style="margin:8px 0 0 18px;padding:0">'+subs.map(function(s){return '<li style="margin:4px 0;'+(s.done?'text-decoration:line-through;color:#555':'')+'">'+(s.done?'✅ ':'☐ ')+esc(s.text)+'</li>';}).join('')+'</ul></div>':'';document.getElementById('modalBody').innerHTML='<h2>'+esc(t.title||'Sin título')+'</h2><div class="detail-grid"><div><b>Depósito:</b> '+esc(colOf(t).name)+'<br><b>BU:</b> '+esc(r?r.name:'Sin BU')+'<br><b>Responsable:</b> '+esc(assigneeLabel(t))+'<br><b>Estado:</b> '+esc(statusMap[t.status]||t.status)+'<br><b>Vencimiento:</b> '+esc(dateTextFull(t))+'</div><div><b>Prioridad:</b> '+esc(t.priority||'media')+'<br><b>Depende de:</b> '+esc(blockingTasks(t).map(function(x){return x.title;}).join(', ')||'Ninguna')+'<br><b>Bloquea a:</b> '+esc(blockedByTask(t).map(function(x){return x.title;}).join(', ')||'Ninguna')+'</div></div>'+(t.desc?'<div class="detail-box"><b>Descripción</b><br>'+esc(t.desc)+'</div>':'')+(t.meetingNote?'<div class="detail-box"><b>Comentarios</b><br>'+esc(t.meetingNote)+'</div>':'')+subsHtml;document.getElementById('modal').classList.add('open');}
 function bindCards(){document.querySelectorAll('[data-task]').forEach(function(el){el.onclick=function(e){e.preventDefault();openTask(el.getAttribute('data-task'));};});}
 document.getElementById('modalClose').onclick=function(){document.getElementById('modal').classList.remove('open');};document.getElementById('modal').onclick=function(e){if(e.target.id==='modal')document.getElementById('modal').classList.remove('open');};document.addEventListener('keydown',function(e){if(e.key==='Escape')document.getElementById('modal').classList.remove('open');});document.querySelectorAll('.tab').forEach(function(b){b.onclick=function(){view=b.dataset.view;render();};});['q','fAssignee','fBU','fDep','fStatus'].forEach(function(id){document.getElementById(id).addEventListener('input',render);});document.getElementById('clear').onclick=function(){['q','fAssignee','fBU','fDep','fStatus'].forEach(function(id){document.getElementById(id).value='';});render();};fillFilters();render();
@@ -6794,7 +7211,7 @@ function showCtxMenu(x, y, items) {
     const b = document.createElement('button');
     b.textContent = item.label;
     if (item.danger) b.className = 'danger';
-    b.onclick = () => { ctxMenu.classList.remove('open'); item.fn(); };
+    b.onclick = e => { e.stopPropagation(); ctxMenu.classList.remove('open'); item.fn(); };
     ctxMenu.appendChild(b);
   });
   ctxMenu.style.left = '0px';
@@ -6851,7 +7268,7 @@ function fallbackCopy(text) {
 }
 
 
-/* ---------- Sorting, views, Gantt, tags admin, and drag-to-pan ---------- */
+/* ---------- Sorting, views, tags admin, and drag-to-pan ---------- */
 function dueTime(t) {
   if (!t.date) return Number.POSITIVE_INFINITY;
   const d = new Date(t.date + 'T00:00:00');
@@ -6872,256 +7289,7 @@ function sortTasksForColumn(tasks) {
 }
 
 document.getElementById('view-board').onclick = () => { state.view = 'board'; saveState(); render(); };
-document.getElementById('view-gantt').onclick = () => { state.view = 'gantt'; saveState(); render(); };
 document.getElementById('view-analysis').onclick = () => { state.view = 'analysis'; saveState(); render(); };
-
-function ganttDependencyInfo(t) {
-  const board = currentBoard();
-  const deps = (t.deps || []).map(id => board.tasks.find(x => x.id === id)).filter(Boolean);
-  const dependents = board.tasks.filter(x => x.id !== t.id && (x.deps || []).includes(t.id));
-  return { deps, dependents };
-}
-
-function ganttTaskTitle(t) {
-  const { deps, dependents } = ganttDependencyInfo(t);
-  const pendingDeps = deps.filter(x => x.status !== 'done');
-  const parts = [
-    t.title || 'Sin título',
-    `Estado: ${STATUSES[t.status].label}`,
-    `Prioridad: ${(PRIORITIES[t.priority || 'medium'] || PRIORITIES.medium).label}`,
-    getTaskAssignees(t).length ? `Responsable: ${taskAssigneeLabel(t)}` : 'Sin responsable',
-    t.date ? `Vence: ${formatDate(t.date, true)}` : '',
-    deps.length ? `Depende de: ${deps.map(x => x.title || 'Sin título').join(', ')}` : 'No depende de otras tareas',
-    dependents.length ? `Bloquea a: ${dependents.map(x => x.title || 'Sin título').join(', ')}` : 'No bloquea otras tareas',
-    pendingDeps.length ? `Dependencias pendientes: ${pendingDeps.length}` : ''
-  ].filter(Boolean);
-  return parts.join('\n');
-}
-
-function showGanttPopover(t, e) {
-  hideGanttPopover();
-  const board = currentBoard();
-  const col = board.columns.find(c => c.id === t.colId);
-  const p = PRIORITIES[t.priority || 'medium'] || PRIORITIES.medium;
-  const { deps, dependents } = ganttDependencyInfo(t);
-  const pendingDeps = deps.filter(x => x.status !== 'done');
-  const pop = document.createElement('div');
-  pop.className = 'gantt-popover';
-  pop.innerHTML = `
-    <div class="gantt-popover-title">${escapeHtml(t.title || 'Sin título')}</div>
-    <div class="gantt-popover-meta">
-      <div><b>Depósito:</b> ${escapeHtml(col ? col.name : 'Sin depósito')}</div>
-      <div><b>Vence:</b> ${escapeHtml(formatDate(t.date, true))}</div>
-      <div><b>Responsable:</b> ${escapeHtml(taskAssigneeLabel(t, 'Sin asignar'))}</div>
-      <div><b>Estado:</b> ${STATUSES[t.status].label} · <b>Prioridad:</b> ${escapeHtml(p.label)}</div>
-    </div>
-    <div class="gantt-popover-block">
-      <b>Dependencias</b>
-      ${deps.length ? `<ul>${deps.map(d => `<li>${d.status === 'done' ? '✅' : '⏳'} ${escapeHtml(d.title || 'Sin título')}</li>`).join('')}</ul>` : '<span class="gantt-popover-meta">No depende de otras tareas.</span>'}
-      ${pendingDeps.length ? `<div class="gantt-popover-meta" style="margin-top:4px">⚠ ${pendingDeps.length} pendiente(s)</div>` : ''}
-    </div>
-    <div class="gantt-popover-block">
-      <b>Bloquea a</b>
-      ${dependents.length ? `<ul>${dependents.map(d => `<li>${d.status === 'done' ? '✅' : '⏳'} ${escapeHtml(d.title || 'Sin título')}</li>`).join('')}</ul>` : '<span class="gantt-popover-meta">Ninguna tarea depende de esta.</span>'}
-    </div>
-    ${t.desc ? `<div class="gantt-popover-block"><b>Descripción</b><span class="gantt-popover-meta">${escapeHtml(t.desc).slice(0, 220)}</span></div>` : ''}
-  `;
-  document.body.appendChild(pop);
-  moveGanttPopover(e);
-}
-
-function moveGanttPopover(e) {
-  const pop = document.querySelector('.gantt-popover');
-  if (!pop) return;
-  const margin = 14;
-  let left = e.clientX + 14;
-  let top = e.clientY + 14;
-  const rect = pop.getBoundingClientRect();
-  if (left + rect.width + margin > window.innerWidth) left = e.clientX - rect.width - 14;
-  if (top + rect.height + margin > window.innerHeight) top = window.innerHeight - rect.height - margin;
-  if (top < margin) top = margin;
-  pop.style.left = left + 'px';
-  pop.style.top = top + 'px';
-}
-
-function hideGanttPopover() {
-  document.querySelectorAll('.gantt-popover').forEach(p => p.remove());
-}
-
-function highlightGanttDependencies(taskId) {
-  const host = document.getElementById('gantt-board');
-  if (!host) return;
-  host.classList.add('deps-hover');
-  host.querySelectorAll('.gantt-dependency-line').forEach(path => {
-    path.classList.toggle('dep-active', path.dataset.from === taskId || path.dataset.to === taskId);
-  });
-}
-function clearGanttDependencyHighlight() {
-  const host = document.getElementById('gantt-board');
-  if (!host) return;
-  host.classList.remove('deps-hover');
-  host.querySelectorAll('.gantt-dependency-line.dep-active').forEach(path => path.classList.remove('dep-active'));
-}
-
-function renderGanttDependencies(host) {
-  host.querySelectorAll('.gantt-dependency-layer').forEach(el => el.remove());
-  const pills = [...host.querySelectorAll('.gantt-pill[data-task-id]')];
-  if (!pills.length) return;
-  const pillById = new Map(pills.map(el => [el.dataset.taskId, el]));
-  const board = currentBoard();
-  const hostRect = host.getBoundingClientRect();
-  const width = Math.max(host.scrollWidth, host.offsetWidth, hostRect.width);
-  const height = Math.max(host.scrollHeight, host.offsetHeight, hostRect.height);
-  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-  svg.classList.add('gantt-dependency-layer');
-  svg.setAttribute('width', width);
-  svg.setAttribute('height', height);
-  svg.setAttribute('viewBox', `0 0 ${width} ${height}`);
-  svg.innerHTML = `
-    <defs>
-      <marker id="gantt-arrow-head" markerWidth="8" markerHeight="8" refX="6.5" refY="4" orient="auto" markerUnits="strokeWidth">
-        <path d="M0,0 L8,4 L0,8 Z" fill="#6b7280"></path>
-      </marker>
-    </defs>
-  `;
-
-  const visibleTaskIds = new Set(pills.map(el => el.dataset.taskId));
-  board.tasks.forEach(task => {
-    if (!visibleTaskIds.has(task.id)) return;
-    (task.deps || []).forEach(depId => {
-      if (!visibleTaskIds.has(depId)) return;
-      const from = pillById.get(depId);
-      const to = pillById.get(task.id);
-      if (!from || !to) return;
-      const a = from.getBoundingClientRect();
-      const b = to.getBoundingClientRect();
-      const fromX = a.right - hostRect.left + 4;
-      const fromY = a.top - hostRect.top + a.height / 2;
-      const toX = b.left - hostRect.left - 6;
-      const toY = b.top - hostRect.top + b.height / 2;
-      const dx = Math.max(34, Math.abs(toX - fromX) * 0.55);
-      const c1x = fromX + (toX >= fromX ? dx : -dx);
-      const c2x = toX - (toX >= fromX ? dx : -dx);
-      const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-      path.setAttribute('class', 'gantt-dependency-line');
-      path.dataset.from = depId;
-      path.dataset.to = task.id;
-      const longGap = Math.abs(toX - fromX) > 420;
-      if (longGap) path.classList.add('dep-long');
-      path.setAttribute('d', `M ${fromX} ${fromY} C ${c1x} ${fromY}, ${c2x} ${toY}, ${toX} ${toY}`);
-      path.setAttribute('marker-end', 'url(#gantt-arrow-head)');
-      svg.appendChild(path);
-    });
-  });
-
-  if (svg.querySelectorAll('path.gantt-dependency-line').length) {
-    host.prepend(svg);
-  }
-}
-
-function renderGanttView() {
-  const board = currentBoard();
-  const host = document.getElementById('gantt-board');
-  host.innerHTML = '';
-  const today = startOfToday();
-  const min = new Date(today.getFullYear(), today.getMonth(), 1);
-  const max = new Date(today.getFullYear(), today.getMonth() + 1, 0);
-  min.setDate(min.getDate() - 2);
-  max.setDate(max.getDate() + 2);
-  const dated = board.tasks.filter(t => {
-    if (!t.date || !cardMatchesFilters(t)) return false;
-    const d = new Date(t.date + 'T00:00:00');
-    return d >= min && d <= max;
-  });
-  const days = [];
-  for (let d = new Date(min); d <= max; d.setDate(d.getDate()+1)) days.push(new Date(d));
-  const todayIdx = days.findIndex(d => d.toDateString() === today.toDateString());
-
-  const head = document.createElement('div');
-  head.className = 'gantt-top';
-  head.innerHTML = `<div><b>Gantt por depósito</b><span>Foco en el mes actual · ${dated.length} tareas con fecha visible · pasá el cursor por una tarea para ver detalles</span></div><div class="today-label">Hoy: ${formatDate(todayISO(), true)}</div>`;
-  host.appendChild(head);
-
-  const table = document.createElement('div');
-  table.className = 'gantt-table';
-  table.style.setProperty('--day-count', days.length);
-  table.innerHTML = `<div class="gantt-corner">Tarea</div>` + days.map((d, i) => `<div class="gantt-day ${i===todayIdx?'today':''}">${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')}</div>`).join('');
-  host.appendChild(table);
-
-  board.columns.forEach(col => {
-    if (filterState.depositos.size > 0 && !filterState.depositos.has(col.id)) return;
-    if (filterState.regions.size > 0 && !filterState.regions.has(col.region || '__no_region__')) return;
-    const hiddenCompleted = !!(board.hiddenCompletedByCol && board.hiddenCompletedByCol[col.id]);
-    const colTasks = sortTasksForColumn(board.tasks.filter(t => t.colId === col.id && t.date && cardMatchesFilters(t) && !(hiddenCompleted && t.status === 'done')));
-    const completedCount = board.tasks.filter(t => t.colId === col.id && t.status === 'done').length;
-    const section = document.createElement('div');
-    section.className = 'gantt-section';
-    section.innerHTML = `<div class="gantt-section-title">
-      <span class="gantt-section-title-main">${escapeHtml(col.name)} <span>${colTasks.length}</span></span>
-      ${completedCount ? `<button type="button" class="completed-toggle">${hiddenCompleted ? 'Mostrar completadas' : 'Ocultar completadas'}</button>` : ''}
-    </div>`;
-    const toggle = section.querySelector('.completed-toggle');
-    if (toggle) {
-      toggle.onclick = () => {
-        board.hiddenCompletedByCol = board.hiddenCompletedByCol || {};
-        board.hiddenCompletedByCol[col.id] = !hiddenCompleted;
-        saveState();
-        render();
-      };
-    }
-    host.appendChild(section);
-    if (!colTasks.length) {
-      const empty = document.createElement('div');
-      empty.className = 'gantt-empty';
-      empty.textContent = 'Sin tareas con fecha para mostrar';
-      host.appendChild(empty);
-      return;
-    }
-    colTasks.forEach(t => {
-      const row = document.createElement('div');
-      row.className = 'gantt-row';
-      row.style.setProperty('--day-count', days.length);
-      const p = PRIORITIES[t.priority || 'medium'] || PRIORITIES.medium;
-      const taskDate = new Date(t.date + 'T00:00:00');
-      const idx = days.findIndex(d => d.toDateString() === taskDate.toDateString());
-      const { deps, dependents } = ganttDependencyInfo(t);
-      const depMark = deps.some(x => x.status !== 'done') ? ' ⛓' : dependents.length ? ' 🔗' : '';
-      const pillLabel = shortAssigneeLabel(t);
-      row.innerHTML = `<button class="gantt-name"><span class="priority-dot priority-${t.priority || 'medium'}"></span>${escapeHtml(t.title || 'Sin título')}<span class="gantt-assignee-mini">${escapeHtml(taskAssigneeLabel(t, 'Sin responsable'))}</span><small>${escapeHtml(p.label)} · ${STATUSES[t.status].label}${depMark}</small></button>` +
-        days.map((d, i) => `<div class="gantt-cell ${i===todayIdx?'today':''}">${i===idx ? `<span class="gantt-pill ${t.status === 'done' ? 'done ' : ''}${dueStatusClass(t)}" data-task-id="${t.id}" title="${escapeAttr((t.title || 'Sin título') + ' · ' + taskAssigneeLabel(t, 'Sin responsable'))}">${escapeHtml(pillLabel)}${depMark}</span>` : ''}</div>`).join('');
-      row.querySelector('.gantt-name').onclick = () => openTaskModal(t.id);
-      const pill = row.querySelector('.gantt-pill');
-      if (pill) {
-        pill.addEventListener('mouseenter', (e) => { showGanttPopover(t, e); highlightGanttDependencies(t.id); });
-        pill.addEventListener('mousemove', moveGanttPopover);
-        pill.addEventListener('mouseleave', () => { hideGanttPopover(); clearGanttDependencyHighlight(); });
-        pill.addEventListener('click', (e) => {
-          e.stopPropagation();
-          hideGanttPopover();
-          openTaskModal(t.id);
-        });
-        pill.addEventListener('contextmenu', (e) => {
-          e.preventDefault();
-          e.stopPropagation();
-          hideGanttPopover();
-          showCtxMenu(e.clientX, e.clientY, [
-            { label: 'Abrir tarea', fn: () => openTaskModal(t.id) },
-            { label: 'Eliminar tarea', danger: true, fn: () => deleteTaskById(t.id, true) }
-          ]);
-        });
-      }
-      host.appendChild(row);
-    });
-  });
-  requestAnimationFrame(() => {
-    renderGanttDependencies(host);
-    const scroller = document.getElementById('gantt-main');
-    if (scroller) {
-      scroller.scrollLeft = 0;
-    }
-  });
-}
-
 
 function daysDiffFromToday(iso) {
   if (!iso) return null;
@@ -7452,8 +7620,7 @@ function enableDragPan(el) {
   let scrollTop = 0;
 
   function activeScroller() {
-    const view = state.view || 'board';
-    return view === 'gantt' ? document.getElementById('gantt-main') : document.getElementById('board-main');
+    return state.view === 'analysis' ? null : el;
   }
 
   function isInsideActiveScroller(target) {
@@ -7462,7 +7629,7 @@ function enableDragPan(el) {
   }
 
   function shouldIgnorePanStart(target) {
-    return !!target.closest('input, textarea, select, option, a, .modal, .filter-chip, .board-picker, .col-grip, .card-drag-handle, .card-check, .card-select, .tag-chip, .tag-suggestions, .ctx-menu, .gantt-pill, .gantt-name, .completed-toggle, .add-card, .add-col, .col-menu, .assignee-picker, .assignee-manage');
+    return !!target.closest('input, textarea, select, option, a, .modal, .filter-chip, .board-picker, .col-grip, .card-drag-handle, .card-check, .card-select, .tag-chip, .tag-suggestions, .ctx-menu, .completed-toggle, .add-card, .add-col, .col-menu, .col-project-summary, .col-region-badge, .assignee-picker, .assignee-manage');
   }
 
   function onPointerDown(e) {
@@ -7526,13 +7693,15 @@ function enableDragPan(el) {
   }, true);
 }
 enableDragPan(document.getElementById('board-main'));
-enableDragPan(document.getElementById('gantt-main'));
 
 
 /* ---------- Keyboard shortcuts ---------- */
 document.addEventListener('keydown', (e) => {
   if (e.key !== 'Escape') return;
 
+  if (richLinkDraft) { closeRichLink(); e.preventDefault(); return; }
+  if (columnBuEditing) { closeColumnBu(); e.preventDefault(); return; }
+  if (projectSummaryEditing) { closeProjectSummary(); e.preventDefault(); return; }
   if (taskModal.classList.contains('open')) {
     if (editingTaskId && editingTaskId !== pendingNewTaskId) commitTaskModalFields(true);
     closeTaskModal();
@@ -7681,6 +7850,168 @@ if (regionsModal) {
   document.getElementById('region-admin-add-input').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); addAdminRegion(); } });
 }
 
+
+/* ---------- Shared BU picker (header and project recap) ---------- */
+const NEW_BU_VALUE = '__goso_create_new_bu__';
+function initBuPicker(prefix, board, currentName) {
+  const select = document.getElementById(prefix === 'ps-bu' ? 'ps-bu' : 'column-bu-select');
+  const input = document.getElementById(prefix + '-new');
+  const wrap = document.getElementById(prefix + '-new-wrap');
+  const err = document.getElementById(prefix + '-error');
+  const current = getRegion(currentName, board);
+  select.replaceChildren();
+  select.add(new Option('Sin BU', ''));
+  ensureRegionCatalog(board).slice().sort((a,b) => a.name.localeCompare(b.name,'es')).forEach(region => {
+    const option = new Option(region.name, region.name);
+    select.add(option);
+  });
+  if (!current && currentName) select.add(new Option(currentName, currentName));
+  select.add(new Option('+ Crear nueva BU…', NEW_BU_VALUE));
+  select.value = current?.name || currentName || '';
+  input.value = '';
+  const update = () => {
+    const isNew = select.value === NEW_BU_VALUE;
+    wrap.hidden = !isNew;
+    input.required = isNew;
+    err.textContent = ''; err.hidden = true;
+    if (isNew) input.focus();
+  };
+  select.onchange = update;
+  update();
+}
+function readBuPicker(prefix) {
+  const select = document.getElementById(prefix === 'ps-bu' ? 'ps-bu' : 'column-bu-select');
+  const input = document.getElementById(prefix + '-new');
+  return select.value === NEW_BU_VALUE ? input.value.trim() : select.value.trim();
+}
+function validateBuPicker(prefix) {
+  const select = document.getElementById(prefix === 'ps-bu' ? 'ps-bu' : 'column-bu-select');
+  const input = document.getElementById(prefix + '-new');
+  const err = document.getElementById(prefix + '-error');
+  const value = readBuPicker(prefix);
+  if (select.value === NEW_BU_VALUE && (!value || [NEW_BU_VALUE,'__no_region__'].includes(value))) {
+    err.textContent = 'Ingresá el nombre de la nueva BU.'; err.hidden = false; input.focus(); return false;
+  }
+  err.hidden = true; return true;
+}
+const columnBuModal = document.getElementById('column-bu-modal');
+function openColumnBu(boardId, colId) {
+  const board = state.boards.find(b => b.id === boardId);
+  const col = board?.columns.find(c => c.id === colId);
+  if (!col) return;
+  columnBuEditing = {boardId, colId};
+  document.getElementById('column-bu-title').textContent = col.name;
+  initBuPicker('column-bu', board, col.region || '');
+  columnBuModal.classList.add('open');
+  document.getElementById('column-bu-select').focus();
+}
+function closeColumnBu() {
+  columnBuModal.classList.remove('open');
+  columnBuEditing = null;
+}
+function saveColumnBu() {
+  if (!columnBuEditing || !validateBuPicker('column-bu')) return;
+  const board = state.boards.find(b => b.id === columnBuEditing.boardId);
+  const col = board?.columns.find(c => c.id === columnBuEditing.colId);
+  if (!col) { closeColumnBu(); return; }
+  const previousRegion = col.region;
+  const previousCatalog = [...ensureRegionCatalog(board)];
+  try {
+    setColumnRegion(board, col, readBuPicker('column-bu'));
+    saveState();
+  } catch (err) {
+    col.region = previousRegion; board.regions = previousCatalog;
+    console.error('Error guardando BU', err);
+    const error = document.getElementById('column-bu-error');
+    error.hidden = false; error.textContent = 'No se pudo guardar. Revisá el almacenamiento del navegador.';
+    return;
+  }
+  closeColumnBu(); render();
+  toast(savedMessage(col.region ? 'BU asignada: ' + col.region : 'BU quitada'));
+}
+document.getElementById('column-bu-save').addEventListener('click', e => {
+  e.preventDefault(); e.stopPropagation(); saveColumnBu();
+});
+document.getElementById('column-bu-form').addEventListener('keydown', e => {
+  if (e.key === 'Enter' && e.target.tagName === 'INPUT') {
+    e.preventDefault(); document.getElementById('column-bu-save').click();
+  }
+});
+document.getElementById('column-bu-close').onclick = closeColumnBu;
+document.getElementById('column-bu-cancel').onclick = closeColumnBu;
+columnBuModal.addEventListener('click', e => { if (e.target === columnBuModal) closeColumnBu(); });
+
+/* ---------- Project summary ---------- */
+function hasProjectSummary(col) {
+  return !!col.region || Object.values(col.projectSummary || {}).some(v => typeof v === 'string' && v.trim());
+}
+const projectSummaryModal = document.getElementById('project-summary-modal');
+const projectSummaryForm = document.getElementById('project-summary-form');
+function openProjectSummary(boardId, colId) {
+  const board = state.boards.find(b => b.id === boardId);
+  const col = board?.columns.find(c => c.id === colId);
+  if (!col) return;
+  projectSummaryEditing = {boardId, colId};
+  document.getElementById('project-summary-title').textContent = col.name;
+  const data = col.projectSummary || {};
+  projectSummaryForm.querySelectorAll('[data-summary]').forEach(input => {
+    input.value = typeof data[input.dataset.summary] === 'string' ? data[input.dataset.summary] : '';
+  });
+  initBuPicker('ps-bu', board, col.region || '');
+  document.getElementById('project-summary-error').hidden = true;
+  projectSummaryModal.classList.add('open');
+}
+function closeProjectSummary() {
+  projectSummaryModal.classList.remove('open');
+  projectSummaryEditing = null;
+}
+function readProjectSummaryForm() {
+  const summary = {};
+  projectSummaryForm.querySelectorAll('[data-summary]').forEach(input => { summary[input.dataset.summary] = input.value.trim(); });
+  return summary;
+}
+function saveProjectSummary() {
+  if (!projectSummaryEditing) return;
+  const board = state.boards.find(b => b.id === projectSummaryEditing.boardId);
+  const col = board?.columns.find(c => c.id === projectSummaryEditing.colId);
+  if (!col) { closeProjectSummary(); toast('El proyecto ya no está disponible'); return; }
+  if (!validateBuPicker('ps-bu')) return;
+  const previousRegion = col.region, previousSummary = col.projectSummary;
+  const previousCatalog = [...ensureRegionCatalog(board)];
+  try {
+    setColumnRegion(board, col, readBuPicker('ps-bu'));
+    col.projectSummary = readProjectSummaryForm();
+    saveState();
+  } catch (err) {
+    col.region = previousRegion; col.projectSummary = previousSummary; board.regions = previousCatalog;
+    console.error('Error guardando resumen', err);
+    const error = document.getElementById('project-summary-error');
+    error.hidden = false; error.textContent = 'No se pudo guardar. Revisá el almacenamiento del navegador.';
+    return;
+  }
+  closeProjectSummary(); render(); toast(savedMessage('Resumen guardado'));
+}
+document.getElementById('project-summary-save').addEventListener('click', e => {
+  e.preventDefault(); e.stopPropagation(); saveProjectSummary();
+});
+document.getElementById('project-summary-close').onclick = closeProjectSummary;
+document.getElementById('project-summary-cancel').onclick = closeProjectSummary;
+projectSummaryModal.addEventListener('click', e => { if (e.target === projectSummaryModal) closeProjectSummary(); });
+document.getElementById('project-summary-copy').onclick = async () => {
+  const fields = [
+    ['Marca','brand'], ['Producto','product'], ['BU','bu'], ['País','country'], ['Cliente','customer'],
+    ['Supplier (origen)','supplier'], ['Bottler','bottler'], ['Vol. Y1 (cajas 9L)','volume'],
+    ['Presentación','format'], ['Lanzamiento','launch'], ['Stage','stage'], ['Descripción','description']
+  ];
+  const data = {...readProjectSummaryForm(), bu:readBuPicker('ps-bu')};
+  const recap = [document.getElementById('project-summary-title').textContent, ...fields.filter(([,k]) => data[k]).map(([label,k]) => label + ': ' + data[k])].join('\n');
+  try { await navigator.clipboard.writeText(recap); toast('Resumen copiado'); }
+  catch (_) {
+    const temp = document.createElement('textarea'); temp.value = recap; temp.style.cssText = 'position:fixed;left:-9999px;top:0'; document.body.appendChild(temp); temp.select();
+    let copied = false; try { copied = document.execCommand('copy'); } catch (_) {} temp.remove();
+    if (copied) toast('Resumen copiado'); else prompt('Copiá el resumen:', recap);
+  }
+};
 
 /* ---------- Init ---------- */
 render();
